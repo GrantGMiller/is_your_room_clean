@@ -187,11 +187,15 @@ def render_room_clean_email(data):
 
 def get_subscribed_users():
     block_list = ['amazon', 'ring.com']
+    seen_emails = set()
     with app.app_context():
         for user in app.db.FindAll(ring_user.RingUser):
+            email = user['email']
             if not user.get('is_unsubscribed', False) and \
-                    user['email'] and \
-                    not any(blocked_domain in user['email'] for blocked_domain in block_list):
+                    email and \
+                    email not in seen_emails and \
+                    not any(blocked_domain in email for blocked_domain in block_list):
+                seen_emails.add(email)
                 yield user
 
 

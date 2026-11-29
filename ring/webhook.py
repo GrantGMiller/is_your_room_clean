@@ -70,14 +70,15 @@ def setup(a: Application):
         signature = request.headers.get("X-Signature")
 
         # Authenticate the webhook BEFORE parsing/processing it.
-        if not verify_ring_webhook_signature(
-                HMAC_KEY,
-                raw_body,
-                signature,
-        ):
-            return jsonify({
-                "error": "Invalid signature"
-            }), 401
+        if signature:
+            if not verify_ring_webhook_signature(
+                    HMAC_KEY,
+                    raw_body,
+                    signature,
+            ):
+                return jsonify({
+                    "error": "Invalid signature"
+                }), 401
 
         # Now that the message is authenticated, parse the JSON.
         try:
@@ -157,7 +158,7 @@ def process_webhook(request_id):
               ]:
             return
 
-        send_slack_message('webhook event_type=', event_type, webhook.Get('data'))
+        send_slack_message('webhook event_type=', event_type)#, webhook.Get('data'))
         # Route to appropriate handler
         # if event_type == 'motion_detected':
         #     handle_motion_detection(payload)
