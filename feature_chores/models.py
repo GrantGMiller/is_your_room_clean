@@ -165,7 +165,6 @@ class Chore(BaseTable):
     enabled: bool
     reward: int = 0  # money reward for completing this chore
     jobs: Dict[int, List[int]] = {}  # {int(person_id): [int(job_id1), int(job_id2)]}
-    
 
     def ui_safe(self):
         next_assignment_dt_utc_iso = self.get_next_start_dt_utc()
@@ -468,7 +467,7 @@ class Chore(BaseTable):
                         errorCallback=send_slack_error,
                         name=f"Assign chore '{self['name']}' to person_id={person_id} at {start_dt_usertz}",
                         days=1,
-                    `)`
+                    )
 
                     append_job(person_id, new_job)
 
