@@ -141,8 +141,12 @@ def get_parent_dashboard():
             return None
 
         if cookie_string:
-            return ParentDashboard(
-                cookies=cookie_string,
-            )
+            try:
+                return ParentDashboard(
+                    cookies=cookie_string,
+                )
+            except Exception as e:
+                if '403: CSRF error' in str(e):
+                    return None
 
         return None
