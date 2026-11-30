@@ -107,10 +107,13 @@ def setup(a: Application):
         if str(person_id) not in data:
             return jsonify({'error': 'No device assigned to this person', 'category': 'danger'}), 404
 
-        pd.add_bonus_time(
-            child_name=data[str(person_id)],
-            minutes=minutes,
-        )
+        try:
+            pd.add_bonus_time(
+                child_name=data[str(person_id)],
+                minutes=minutes,
+            )
+        except Exception as e:
+            return jsonify({'error': str(e), 'category': 'danger'}), 500
 
         if not request.args.get('dont_subtract_nintendo_time', type=bool):
             person['nintendo_time'] = person.get('nintendo_time', 0) - minutes

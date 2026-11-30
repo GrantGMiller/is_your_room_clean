@@ -468,7 +468,7 @@ class Chore(BaseTable):
                         errorCallback=send_slack_error,
                         name=f"Assign chore '{self['name']}' to person_id={person_id} at {start_dt_usertz}",
                         days=1,
-                    )
+                    `)`
 
                     append_job(person_id, new_job)
 
