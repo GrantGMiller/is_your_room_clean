@@ -161,9 +161,13 @@ def get_family_link():
         print('auth_user_index:', auth_user_index)
 
         if cookie_string:
-            return FamilyLinkWithBonusTime(
-                cookies=get_cookies_dict(cookie_string),
-                auth_user=auth_user_index
-            )
+            try:
+                return FamilyLinkWithBonusTime(
+                    cookies=get_cookies_dict(cookie_string),
+                    auth_user=auth_user_index
+                )
+            except Exception as e:
+                if 'Session rejected (401)' in str(e):
+                    return None
 
         return None
