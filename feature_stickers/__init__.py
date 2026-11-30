@@ -11,6 +11,7 @@ from flask_jobs import Job, JobScheduler
 
 from app_types import Application
 from feature_chores import Person
+import slack
 
 
 def setup(a: Application):
@@ -73,7 +74,8 @@ def update_archive_sticker_job():
             name=job_name,
             startDT=startDT,
             days=7,
-            func=archive_all_stickers
+            func=archive_all_stickers,
+            errorCallback=slack.send_slack_error
         )
         print('new_job=', new_job)
 
