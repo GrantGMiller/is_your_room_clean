@@ -1,17 +1,12 @@
 import datetime
-import html
 import json
-import random
-from typing import cast
 
 import pytz
-import requests
 from flask import jsonify, request
-from flask_jobs import Job, JobScheduler
 
+import slack
 from app_types import Application
 from feature_chores import Person
-import slack
 
 
 def setup(a: Application):
@@ -80,26 +75,28 @@ def update_archive_sticker_job():
         print('new_job=', new_job)
 
 
+import random
+
+# Common emoji Unicode ranges (start, end), inclusive
+EMOJI_RANGES = [
+    (0x1F600, 0x1F64F),  # Emoticons (smileys)
+    (0x1F300, 0x1F5FF),  # Misc symbols & pictographs
+    (0x1F680, 0x1F6FF),  # Transport & map symbols
+    (0x1F900, 0x1F9FF),  # Supplemental symbols & pictographs
+    (0x2600, 0x26FF),  # Misc symbols
+    (0x2700, 0x27BF),  # Dingbats
+]
+
+
+def random_emoji():
+    start, end = random.choice(EMOJI_RANGES)
+    return chr(random.randint(start, end))
+
+
 def get_random_emoji(number: int):
     ret = []
-    for _ in range(number):
-        categories = [
-            "smileys and people",
-            "animals and nature",
-            "food and drink",
-            "travel and places",
-            "activities",
-            "objects",
-            "symbols",
-            "flags",
-        ]
-        category = random.choice(categories)
-        resp = requests.get(
-            f'https://emojihub.yurace.pro/api/random/category/{category.replace(" ", "%20")}'
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        ret.append(html.unescape(data['htmlCode'][0]))
+    for i in range(number):
+        ret.append(random_emoji())
     return ret
 
 
