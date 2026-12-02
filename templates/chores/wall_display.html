@@ -38,12 +38,10 @@
         <a class="navbar-brand" href="/">{{ app_name }}</a>
 
         <ul class="navbar-nav ms-auto">
-          {# <a
-            class="nav-item nav-link{% if request.path == '/dashboard' %}active{% endif %}"
-            href="/chores/overview"
-          >
-            Admin Page
-          </a> #}
+        {% if current_user and not current_user.get('access_token') %}
+          <span class="navbar-text me-3 small text-white">You are welcome to use this app for free. If you would like to help cover the cost of running it, please support it using this button.</span>
+          <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="grantmiller" data-color="#FFDD00" data-emoji="☕"  data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
+{% endif %}
         </ul>
       </div>
     </nav>
