@@ -92,7 +92,7 @@
             </button>
         </div>
     </section>
-    {% if chromebook_assignment %}
+    {% if enabled_features.chromebook and current_user and current_user.GetItem('enabled_features', 'chromebook') and chromebook_assignment %}
     <section
             class="card shadow-sm mt-4"
             aria-labelledby="chromebook-time-heading"
@@ -406,7 +406,7 @@
     </div>
 </div>
 
-{% if chromebook_assignment %}
+{% if enabled_features.chromebook and current_user and current_user.GetItem('enabled_features', 'chromebook') and chromebook_assignment %}
 <div
         class="modal fade"
         id="addChromebookTimeModal"
