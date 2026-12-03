@@ -84,7 +84,7 @@ def refresh_all_current_user_chores():
             return
 
         for chore in get_current_user_chores():
-            chore.refresh_scheduled_job()
+            chore.refresh_scheduled_job(delete_old=True)
 
 def get_all_user_tags() -> List[str]:
     with app.app_context():

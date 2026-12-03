@@ -216,7 +216,7 @@ def setup(a: Application):
             if "enabled" in request.form:
                 chore['enabled'] = request.form.get("enabled") == 'on'
 
-            chore.refresh_scheduled_job()
+            chore.refresh_scheduled_job(delete_old=True)
             return jsonify(chore.ui_safe())
 
         return render_template(

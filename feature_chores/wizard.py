@@ -66,7 +66,7 @@ def setup(app: Application):
             ]
             chore.Set('can_be_assigned_to', selected_person_ids)
             chore["assignment_mode"] = request.form.get("assignment_mode")
-            chore.refresh_scheduled_job()
+            chore.refresh_scheduled_job(delete_old=True)
             return redirect("/chores/overview")
 
         return render_template(
