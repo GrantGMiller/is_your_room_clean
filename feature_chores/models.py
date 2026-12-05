@@ -716,15 +716,17 @@ def assign_chore_to_persons(chore_id: int, person_id: int = -1, debug: bool = Fa
     if this is a random chore, then person_id will be -1
     '''
     with app.app_context():
-        chore = app.db.FindOne(Chore, id=chore_id)
+        chore: Chore = app.db.FindOne(Chore, id=chore_id)
         if chore is None:
             print(f"Chore with id {chore_id} not found.")
             return
-        if chore.get('enabled', False) == False:
-            print(f'Chore {chore["name"]} is disbled. No assignment needed.')
+
+        if not chore.get('enabled', False):
+            print(f'Chore {chore["name"]} is disabled. No assignment needed.')
             return
 
         if chore.get('assignment_mode') == 'random':
+            chore.unassign_all()
             potential_persons = chore.get_can_be_assigned_to_persons()
             assign_to_person = random.choice(potential_persons)
             chore.assign_to(assign_to_person)
