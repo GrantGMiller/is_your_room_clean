@@ -248,6 +248,7 @@ def setup(a: Application):
         if not user:
             return redirect('/dashboard')
 
+        user.log_interaction()
         return render_template(
             "chores/overview.html",
             persons=helpers.get_current_user_persons(),

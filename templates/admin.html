@@ -47,16 +47,18 @@
                 <tr>
                   <th scope="col">Masked email</th>
                   <th scope="col">Account created</th>
+                  <th scope="col">Last interaction</th>
                   <th scope="col">Number of devices</th>
                   <th scope="col">Subscription status</th>
                   <th scope="col">Unsubscribed</th>
                 </tr>
               </thead>
               <tbody>
-                {% for email, (created_age, num_devices, subscription_status, user_id, is_unsubscribed) in user_rows.items() %}
+                {% for email, (created_age, num_devices, subscription_status, user_id, is_unsubscribed, last_interaction_age) in user_rows.items() %}
                   <tr>
                     <td>{{ email }}</td>
                     <td>{{ created_age }}</td>
+                    <td>{{ last_interaction_age }}</td>
                     <td>{{ num_devices }}</td>
                     <td>{{ subscription_status }}</td>
                     <td>
@@ -76,7 +78,7 @@
                   </tr>
                 {% else %}
                   <tr>
-                    <td class="text-muted" colspan="5">No users found.</td>
+                    <td class="text-muted" colspan="6">No users found.</td>
                   </tr>
                 {% endfor %}
               </tbody>

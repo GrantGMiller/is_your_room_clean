@@ -57,6 +57,14 @@ class RingUser(flask_login.UserMixin, BaseTable):
     subscription_status: str  # latest subscription status
     unsubscibe_code:str
     is_unsubscribed:bool = False
+    last_interaction_dt_utc: datetime.datetime = None
+
+    def log_interaction(self):
+        print('log_interaction()')
+        self['last_interaction_dt_utc'] = datetime.datetime.now(datetime.timezone.utc)
+
+    def get_last_interaction_dt_utc(self):
+        return self.get('last_interaction_dt_utc', None)
 
     def get_unsubscribe_code(self):
         code = self.get('unsubscribe_code', '')

@@ -115,6 +115,7 @@ def dashboard():
     ring_user = app.get_current_user()
     # print('77 ring_user=', ring_user)
     if ring_user:
+        ring_user.log_interaction()
         # if no events have occured since the app was authorized
         # then no snapshots can be grabbed and this app is useless
         # send a flash message to the user to let them know
@@ -366,6 +367,7 @@ def admin():
 
     now_ms = time.time() * 1000
     user_rows = {}
+    last_interaction_by_email = {}
     num_devices = 0
     estimated_revenue = 0
     for registered_user in app.db.FindAll(RingUser, _limit=100, _orderBy="timestamp_epoch_ms"):
@@ -407,7 +409,32 @@ def admin():
         subscription_status = registered_user.get("subscription_status", '')
         if not subscription_status:
             subscription_status = registered_user.get_subscription_status()
-            
+
+        last_interaction = registered_user.get_last_interaction_dt_utc()
+        if last_interaction is not None:
+            if last_interaction.tzinfo is None:
+                last_interaction = last_interaction.replace(
+                    tzinfo=datetime.timezone.utc
+                )
+            previous_interaction = last_interaction_by_email.get(masked_email)
+            if (
+                previous_interaction is None
+                or last_interaction > previous_interaction
+            ):
+                last_interaction_by_email[masked_email] = last_interaction
+
+        latest_interaction = last_interaction_by_email.get(masked_email)
+        last_interaction_age = "Never"
+        if latest_interaction is not None:
+            days_ago = max(
+                0,
+                (
+                    datetime.datetime.now(datetime.timezone.utc)
+                    - latest_interaction
+                ).days,
+            )
+            day_label = "day" if days_ago == 1 else "days"
+            last_interaction_age = f"{days_ago} {day_label} ago"
 
         user_rows[masked_email] = (
             created_age,
@@ -415,9 +442,8 @@ def admin():
             subscription_status,
             registered_user["id"],
             registered_user.get("is_unsubscribed", False),
+            last_interaction_age,
         )
-
-
 
     return render_template(
         "admin.html",
