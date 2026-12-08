@@ -49,6 +49,7 @@ def setup(a: Application):
             app.logger.exception("Failed to render Chromebook devices." + str(e))
             flash(str(e), 'danger')
             user.Set('chromebook', {})
+            user.save_chromebook_cookies({})
             return render_template(
                 "chromebook/needs_auth.html",
                 persons=app.get_all_user_persons(),
@@ -169,7 +170,7 @@ def get_family_link():
 
         print('cookie_string:', cookie_string)
         print('auth_user_index:', auth_user_index)
-        flash(cookie_string, 'success')
+        flash(user.get_chromebook_cookies(), 'success')
         if cookie_string:
             return FamilyLinkWithBonusTime(
                 save_cookie_callback=user.save_chromebook_cookies,
