@@ -47,6 +47,7 @@ def setup(a: Application):
                 familylink=familylink
             )
         except Exception as e:
+            user.Set('chromebook', {})
             return render_template(
                 "chromebook/needs_auth.html",
                 persons=app.get_all_user_persons(),
