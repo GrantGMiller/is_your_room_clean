@@ -169,7 +169,7 @@ def get_family_link():
 
         print('cookie_string:', cookie_string)
         print('auth_user_index:', auth_user_index)
-
+        flash(cookie_string, 'success')
         if cookie_string:
             return FamilyLinkWithBonusTime(
                 save_cookie_callback=user.save_chromebook_cookies,
