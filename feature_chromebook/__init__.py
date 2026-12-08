@@ -1,6 +1,5 @@
-from urllib.parse import unquote
-
 from familylink_bonustime import FamilyLinkWithBonusTime
+from familylink_bonustime.helper import get_cookies_dict
 from flask import flash, jsonify, redirect, render_template, request
 
 from app_types import Application
@@ -20,51 +19,25 @@ def setup(a: Application):
         familylink = get_family_link()
 
         if request.method == 'POST':
-
             cookie_string = str(request.form.get('cookie_string'))
-            account_index = int(request.form.get('account_index', 0))
+            cookie_dict = get_cookies_dict(cookie_string)
+            user.save_chromebook_cookies(cookie_dict)
 
-            if cookie_string:
-                user.SetItem('chromebook', 'cookie_string', str(unquote(cookie_string)))
-                user.SetItem('chromebook', 'account_index', int(account_index))
-                familylink = get_family_link()
+            account_index = int(request.form.get('account_index', 0))
+            user.SetItem('chromebook', 'account_index', int(account_index))
+            familylink = get_family_link()
 
         if not familylink:
             return render_template(
                 "chromebook/needs_auth.html",
-                persons=app.get_all_user_persons(),
-                user=user,
-                familylink=familylink
             )
 
-        try:
-            return render_template(
-                'chromebook/assign_devices.html',
-                persons=list(app.get_all_user_persons()),
-                assigned_devices=user.GetItem('chromebook', 'assigned_devices', {}) or {},
-                user=user,
-                familylink=familylink
-            )
-        except Exception as e:
-            app.logger.exception("Failed to render Chromebook devices." + str(e))
-            flash(str(e), 'danger')
-
-            user.Set('chromebook', {})
-            user.save_chromebook_cookies({})
-
-            return render_template(
-                "chromebook/needs_auth.html",
-                persons=app.get_all_user_persons(),
-                user=user,
-                familylink=None
-            )
-
-    @app.route('/chromebook/get_devices/<int:person_id>')
-    def get_devices(person_id):
-        devices = {}
         return render_template(
-            "chromebook/chromebook.html",
-            devices=devices
+            'chromebook/assign_devices.html',
+            persons=list(app.get_all_user_persons()),
+            assigned_devices=user.GetItem('chromebook', 'assigned_devices', {}) or {},
+            user=user,
+            familylink=familylink
         )
 
     @app.route('/chromebook/assign', methods=['POST'])
@@ -93,7 +66,7 @@ def setup(a: Application):
         user.SetItem('chromebook', 'assigned_devices', data)
 
         return jsonify({
-            'message': f'Assigned {chromebook_device_name} to {chromebook_child_name} for person {person["name"]}',
+            'message': f'Assigned device={chromebook_device_name} to chromebook_child={chromebook_child_name} for person={person["name"]}',
             'user': user.ui_safe()
         })
 
@@ -109,7 +82,7 @@ def setup(a: Application):
             user.SetItem('chromebook', 'assigned_devices', data)
             return jsonify({'message': f'Unassigned device for person {person_id}'})
         else:
-            return jsonify({'error': 'No device assigned to this person', 'category': 'danger'}), 404
+            return jsonify({'message': 'There is already no device assigned to this person'})
 
     @app.route('/chromebook/add_bonus_time/<int:person_id>/<int:minutes>')
     def add_bonus_time(person_id, minutes):
@@ -128,10 +101,7 @@ def setup(a: Application):
         if not familylink:
             return jsonify({'error': 'FamilyLink not configured', 'category': 'danger'}), 404
 
-        # Assuming FamilyLinkWithBonusTime has a method to add bonus time
-
         data = user.GetItem('chromebook', 'assigned_devices', {}) or {}
-        print('123 data=', data)
         if str(person_id) not in data:
             return jsonify({'error': 'No device assigned to this person', 'category': 'danger'}), 404
 
@@ -154,8 +124,7 @@ def setup(a: Application):
             flash('Unrecognized user', 'danger')
             return redirect('/')
 
-        user.SetItem('chromebook', 'cookie_string', None)
-        user.SetItem('chromebook', 'account_index', 0)
+        user.Set('chromebook', {})
         flash('Logged out of Chromebook', 'success')
         return redirect('/chromebook')
 
@@ -167,19 +136,16 @@ def get_family_link():
             return None
         user = user.get_ring_user()
 
-        cookie_string = user.GetItem('chromebook', 'cookie_string', None)
         auth_user_index = user.GetItem('chromebook', 'account_index', 0) or 0
 
-        print('cookie_string:', cookie_string)
         print('auth_user_index:', auth_user_index)
         flash(user.get_chromebook_cookies(), 'success')
-        if cookie_string:
-            return FamilyLinkWithBonusTime(
-                save_cookie_callback=user.save_chromebook_cookies,
-                load_cookie_callback=user.get_chromebook_cookies,
-                auth_user=auth_user_index
-            )
 
-        user.Set('chromebook', {})
-        user.save_chromebook_cookies({})
-        return None
+        if not user.get_chromebook_cookies():
+            return None
+
+        return FamilyLinkWithBonusTime(
+            save_cookie_callback=user.save_chromebook_cookies,
+            load_cookie_callback=user.get_chromebook_cookies,
+            auth_user=auth_user_index
+        )

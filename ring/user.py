@@ -9,7 +9,6 @@ from typing import Optional, TypedDict, cast
 
 import flask_login
 import requests
-from familylink_bonustime.helper import get_cookies_dict
 from flask import flash
 from flask_dictabase import BaseTable, Dictabase
 
@@ -59,18 +58,13 @@ class RingUser(flask_login.UserMixin, BaseTable):
     unsubscribe_code: str
     is_unsubscribed: bool = False
     last_interaction_dt_utc: datetime.datetime = None
-    chromebook_cookies: Optional[str] = None
+    chromebook: dict = {}
 
     def save_chromebook_cookies(self, cookies_dict: dict):
-        self.Set('chromebook_cookies', cookies_dict)
+        self.SetItem('chromebook', 'cookies', cookies_dict)
 
     def get_chromebook_cookies(self):
-        initial_cookie_string = self.GetItem('chromebook', 'cookie_string', None)
-        cookie_dict = self.Get('chromebook_cookies', {}) or {}
-        if not cookie_dict:
-            return get_cookies_dict(initial_cookie_string)
-        else:
-            return cookie_dict
+        return self.GetItem('chromebook', 'cookies', {})
 
     def log_interaction(self):
         print('log_interaction()')
