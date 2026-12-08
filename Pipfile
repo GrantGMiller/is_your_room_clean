@@ -16,7 +16,7 @@ pytz = "*"
 pyqrcode = "*"
 pypng = "*"
 ns-parental-controls = "*"
-familylink-bonustime = "*"
+familylink-bonustime = "==2.0.0"
 
 [dev-packages]
 black = "==24.8.0"

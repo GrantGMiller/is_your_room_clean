@@ -163,7 +163,8 @@ def get_family_link():
         if cookie_string:
             try:
                 return FamilyLinkWithBonusTime(
-                    cookies=get_cookies_dict(cookie_string),
+                    save_cookie_callback=user.save_chromebook_cookies,
+                    load_cookie_callback=user.get_chromebook_cookies,
                     auth_user=auth_user_index
                 )
             except Exception as e:

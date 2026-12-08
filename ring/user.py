@@ -9,6 +9,7 @@ from typing import Optional, TypedDict, cast
 
 import flask_login
 import requests
+from familylink_bonustime.helper import get_cookies_dict
 from flask import flash
 from flask_dictabase import BaseTable, Dictabase
 
@@ -55,9 +56,21 @@ class RingUser(flask_login.UserMixin, BaseTable):
     enabled_features: dict  # {str(feature_name): bool(enabled)}
     last_clean_score: str
     subscription_status: str  # latest subscription status
-    unsubscibe_code:str
-    is_unsubscribed:bool = False
+    unsubscribe_code: str
+    is_unsubscribed: bool = False
     last_interaction_dt_utc: datetime.datetime = None
+    chromebook_cookies: Optional[str] = None
+
+    def save_chromebook_cookies(self, cookies_dict: dict):
+        self.Set('chromebook_cookies', cookies_dict)
+
+    def get_chromebook_cookies(self):
+        initial_cookie_string = self.GetItem('chromebook', 'cookie_string', None)
+        cookie_dict = self.Get('chromebook_cookies', {}) or {}
+        if not cookie_dict:
+            return get_cookies_dict(initial_cookie_string)
+        else:
+            return cookie_dict
 
     def log_interaction(self):
         print('log_interaction()')
@@ -219,7 +232,6 @@ class RingUser(flask_login.UserMixin, BaseTable):
         # link is only valid for X seconds
         self['login_url_expires_at'] = time.time() + (10 * 60)
         return self['login_url']
-    
 
     def get_email(self):
         if self.get('email', None):
@@ -395,7 +407,6 @@ class RingUser(flask_login.UserMixin, BaseTable):
         # dont request a range greater than 24hrs
         if abs(last_event_timestamp_ms - now_ms) > datetime.timedelta(days=1).total_seconds() * 1000:
             last_event_timestamp_ms = now_ms
-        
 
         start_timestamp_ms = int(last_event_timestamp_ms)  # make sure its an int cuz server will reject a float
         # end_timestamp_ms = int(time.time() * 1000) # defaults to now
