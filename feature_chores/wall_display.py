@@ -55,6 +55,7 @@ def setup(a: Application):
         minimum_cleanliness = data.get('minimum_cleanliness', 50)
 
         ring_user = app.get_current_user().get_ring_user()
+        print('ring_user.Get(chromebook)=', ring_user.Get('chromebook'))
         # chromebook stuff
         assigned_devices = (
             ring_user.GetItem('chromebook', 'assigned_devices', {})
@@ -63,7 +64,7 @@ def setup(a: Application):
         print('assigned_devices=', assigned_devices)
         chromebook_assignment = (
             assigned_devices.get(str(person_id))
-            or assigned_devices.get(person_id)
+            or assigned_devices.get(int(person_id))
         )
         print('chromebook_assignment:', chromebook_assignment   )
 
@@ -78,7 +79,7 @@ def setup(a: Application):
             current_cleanliness=current_cleanliness,
             minimum_cleanliness=minimum_cleanliness,
             chromebook_assignment=chromebook_assignment,
-            amazon_assignment=amazon_assignment
+            amazon_assignment=amazon_assignment,
         )
 
     @app.route('/wall_display/person/<int:person_id>/sticker_archive')

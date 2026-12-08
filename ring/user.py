@@ -57,11 +57,16 @@ class RingUser(flask_login.UserMixin, BaseTable):
     subscription_status: str  # latest subscription status
     unsubscribe_code: str
     is_unsubscribed: bool = False
-    last_interaction_dt_utc: datetime.datetime = None
+    last_interaction_dt_utc: Optional[datetime.datetime] = None
     chromebook: dict = {}
 
     def save_chromebook_cookies(self, cookies_dict: dict):
-        self.SetItem('chromebook', 'cookies', cookies_dict)
+        user = self.app.db.FindOne(RingUser, id=self['id'])
+        if user is None:
+            raise LookupError(
+                f"RingUser {self['id']} was not found while saving Chromebook cookies"
+            )
+        user.SetItem('chromebook', 'cookies', cookies_dict)
 
     def get_chromebook_cookies(self):
         return self.GetItem('chromebook', 'cookies', {})
@@ -203,8 +208,8 @@ class RingUser(flask_login.UserMixin, BaseTable):
     def ui_safe(self):
         return {
             'account_id': self['account_id'],
-            'access_token': self['access_token'][:10] + '*' * len(self['access_token']),
-            'refresh_token': self['refresh_token'][:10] + '*' * len(self['refresh_token']),
+            'access_token': self['access_token'][:10] + ('*' * 10),
+            'refresh_token': self['refresh_token'][:10] + ('*' * 10),
             'expires_at': self['expires_at'],
             'status': self['status'],
             'api_key': '*' * len(self['api_key']),

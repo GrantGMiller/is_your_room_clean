@@ -16,6 +16,7 @@ def setup(a: Application):
             flash('Unrecognized user', 'danger')
             return redirect('/')
 
+        user = user.get_ring_user()
         familylink = get_family_link()
 
         if request.method == 'POST':
@@ -32,6 +33,8 @@ def setup(a: Application):
                 "chromebook/needs_auth.html",
             )
 
+        print("35 user.GetItem('chromebook', 'assigned_devices'=", user.GetItem('chromebook', 'assigned_devices'))
+        print('37 chromebook=', (user.Get('chromebook') or {}).keys())
         return render_template(
             'chromebook/assign_devices.html',
             persons=list(app.get_all_user_persons()),
@@ -63,8 +66,9 @@ def setup(a: Application):
 
         data = user.GetItem('chromebook', 'assigned_devices', {}) or {}
         data[str(person_id)] = (chromebook_child_name, chromebook_device_name)
+        print('66 data=', data)
         user.SetItem('chromebook', 'assigned_devices', data)
-
+        print('68 GetItem=', user.GetItem('chromebook', 'assigned_devices', {}))
         return jsonify({
             'message': f'Assigned device={chromebook_device_name} to chromebook_child={chromebook_child_name} for person={person["name"]}',
             'user': user.ui_safe()
