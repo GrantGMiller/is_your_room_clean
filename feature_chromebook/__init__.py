@@ -1,7 +1,6 @@
 from urllib.parse import unquote
 
 from familylink_bonustime import FamilyLinkWithBonusTime
-from familylink_bonustime.helper import get_cookies_dict
 from flask import flash, jsonify, redirect, render_template, request
 
 from app_types import Application
@@ -48,6 +47,7 @@ def setup(a: Application):
             )
         except Exception as e:
             app.logger.exception("Failed to render Chromebook devices." + str(e))
+            flash(str(e), 'danger')
             user.Set('chromebook', {})
             return render_template(
                 "chromebook/needs_auth.html",
