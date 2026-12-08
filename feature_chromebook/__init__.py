@@ -139,7 +139,6 @@ def get_family_link():
         auth_user_index = user.GetItem('chromebook', 'account_index', 0) or 0
 
         print('auth_user_index:', auth_user_index)
-        flash(user.get_chromebook_cookies(), 'success')
 
         if not user.get_chromebook_cookies():
             return None
