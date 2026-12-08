@@ -47,6 +47,7 @@ def setup(a: Application):
                 familylink=familylink
             )
         except Exception as e:
+            app.logger.exception("Failed to render Chromebook devices." + str(e))
             user.Set('chromebook', {})
             return render_template(
                 "chromebook/needs_auth.html",
