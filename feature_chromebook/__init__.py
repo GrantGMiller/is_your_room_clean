@@ -171,14 +171,10 @@ def get_family_link():
         print('auth_user_index:', auth_user_index)
 
         if cookie_string:
-            try:
-                return FamilyLinkWithBonusTime(
-                    save_cookie_callback=user.save_chromebook_cookies,
-                    load_cookie_callback=user.get_chromebook_cookies,
-                    auth_user=auth_user_index
-                )
-            except Exception as e:
-                if 'Session rejected (401)' in str(e):
-                    return None
+            return FamilyLinkWithBonusTime(
+                save_cookie_callback=user.save_chromebook_cookies,
+                load_cookie_callback=user.get_chromebook_cookies,
+                auth_user=auth_user_index
+            )
 
         return None
