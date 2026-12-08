@@ -38,13 +38,21 @@ def setup(a: Application):
                 familylink=familylink
             )
 
-        return render_template(
-            'chromebook/assign_devices.html',
-            persons=list(app.get_all_user_persons()),
-            assigned_devices=user.GetItem('chromebook', 'assigned_devices', {}) or {},
-            user=user,
-            familylink=familylink
-        )
+        try:
+            return render_template(
+                'chromebook/assign_devices.html',
+                persons=list(app.get_all_user_persons()),
+                assigned_devices=user.GetItem('chromebook', 'assigned_devices', {}) or {},
+                user=user,
+                familylink=familylink
+            )
+        except Exception as e:
+            return render_template(
+                "chromebook/needs_auth.html",
+                persons=app.get_all_user_persons(),
+                user=user,
+                familylink=None
+            )
 
     @app.route('/chromebook/get_devices/<int:person_id>')
     def get_devices(person_id):
