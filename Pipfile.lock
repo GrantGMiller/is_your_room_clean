@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "252aca9c2325b7b179d8a4449dd2f1e3be17a8c57ce7c78a6cf6caf3b61742b5"
+            "sha256": "3c6404d050457d96ec2a9f1e3fc4fb9ce2192174ad439dccad03d82778ed780a"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -265,10 +265,10 @@
         },
         "familylink-bonustime": {
             "hashes": [
-                "sha256:a3430815ff3d3c4da23305722ae97f98d2563d47ca062e135134a573fa25a73e"
+                "sha256:6d2339d985ac2a49c85e7f805c351ca16d683d179fe8f2b8bef2f201facc2944"
             ],
             "index": "pypi",
-            "version": "==2.0.0"
+            "version": "==2.0.1"
         },
         "flask": {
             "hashes": [
