@@ -196,7 +196,11 @@ def process_webhook(request_id):
 
         elif event_type in ['app_integration_added', 'subscription_activated']:
             if data['attributes']['source']:
-                account_id = data['attributes']['source']
+                if event_type == 'app_integration_added':
+                    account_id = data['attributes']['source']
+                else:
+                    send_slack_message('data=', data)
+                    account_id = data['attributes']['source']
                 send_slack_message('app_integration_added for account_id', account_id)
                 ring_user = app.db.FindOne(RingUser, account_id=account_id)
                 if ring_user:
