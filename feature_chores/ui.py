@@ -423,7 +423,7 @@ def setup(a: Application):
         else:
             chore.Remove('can_be_assigned_to', person['id'])
 
-        chore.refresh_scheduled_job()
+        chore.refresh_scheduled_job(delete_old=True)
         return jsonify(chore.ui_safe())
 
     @app.route('/chores/assign-now', methods=['POST'])
