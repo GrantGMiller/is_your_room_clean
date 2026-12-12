@@ -19,12 +19,39 @@ from feature_chores.models import (
     Chore,
     Person,
     assign_chore_to_persons,
-    setup as setup_chores_models, get_user_local_dt_from_utc,
+    setup as setup_chores_models,
+    get_user_local_dt_from_utc,
+    get_utc_from_users_time,
 )
 from ring.user import RingUser, get_current_wall_user
 from feature_nintendo import get_device_names
 
 app: Application
+
+
+def _set_tag_enabled(user, tag_name: str, enabled: bool) -> None:
+    if enabled:
+        user.enabled_tag(tag_name)
+    else:
+        user.disable_tag(tag_name)
+
+    chores = app.db.FindAll(Chore, owner_id=user["id"])
+    for chore in chores:
+        if tag_name in (chore.get("tags") or []):
+            chore["enabled"] = enabled
+            if not enabled:
+                chore.unassign_all()
+
+
+def run_scheduled_tag_update(user_id: int, tag_name: str, enabled: bool) -> None:
+    print(f"Running scheduled tag update for user {user_id}, tag {tag_name}, enabled {enabled}")
+    with app.app_context():
+        user = app.get_user(user_id)
+        if user is None:
+            raise LookupError(f"User {user_id} was not found for scheduled tag update")
+        _set_tag_enabled(user, tag_name, enabled)
+
+
 
 
 def setup(a: Application):
@@ -35,15 +62,14 @@ def setup(a: Application):
     helpers.setup(app)
     setup_chores_models(app)
 
-    @app.route("/chores")
-    def chores():
-        pass
-
     @app.route("/chores/person/edit", methods=["GET", "POST"])
     @app.route('/chores/person/add', methods=["GET"])
     def edit_person():
 
         user = app.get_current_user()
+        if not user:
+            return "User not found", 404
+        
         assigned_chores = app.db.FindAll(Chore, owner_id=user['id'])
         person_id = request.args.get("id", type=int)
         person = app.db.FindOne(Person, id=person_id,
@@ -271,9 +297,36 @@ def setup(a: Application):
         if not user:
             return redirect("/dashboard")
         tags = sorted(helpers.get_all_user_tags())
+        scheduled_tag_jobs = []
+        stored_job_ids = user.Get("scheduled_tag_jobs", []) or []
+        valid_job_ids = []
+        now_local = get_user_local_dt_from_utc(
+            datetime.datetime.now(datetime.timezone.utc), user
+        )
+        for job_id in stored_job_ids:
+            job = app.jobs.GetJob(job_id)
+            if job is None:
+                continue
+            valid_job_ids.append(job_id)
+            scheduled_dt = get_user_local_dt_from_utc(job["dt"], user)
+            scheduled_tag_jobs.append(
+                {
+                    "id": job_id,
+                    "tag_name": job.get("tag_name", ""),
+                    "enabled": job.get("enabled", False),
+                    "dt": scheduled_dt,
+                    "is_past": scheduled_dt < now_local,
+                }
+            )
+        if valid_job_ids != stored_job_ids:
+            user.Set("scheduled_tag_jobs", valid_job_ids)
+        scheduled_tag_jobs.sort(key=lambda job: job["dt"], reverse=True)
+
         return render_template(
             "chores/tag_manager.html",
             tags=tags,
+            scheduled_tag_jobs=scheduled_tag_jobs,
+            timezone=user.get("timezone") or "UTC",
             user=user,
         )
 
@@ -299,19 +352,93 @@ def setup(a: Application):
         if tag_name not in helpers.get_all_user_tags():
             return jsonify({"error": "Tag not found"}), 404
 
-        if enabled:
-            user.enabled_tag(tag_name)
-            for chore in helpers.get_current_user_chores():
-                if tag_name in (chore.get('tags') or []):
-                    chore['enabled'] = True
-        else:
-            user.disable_tag(tag_name)
-            for chore in helpers.get_current_user_chores():
-                if tag_name in (chore.get('tags') or []):
-                    chore['enabled'] = False
-                    chore.unassign_all()
+        _set_tag_enabled(user, tag_name, enabled)
 
         return jsonify({"tag_name": tag_name, "enabled": enabled})
+
+    @app.route("/chore/tags/schedule", methods=["POST"])
+    def schedule_tag_update():
+        user = app.get_current_user()
+        if not user:
+            return jsonify({"error": "Authentication required"}), 401
+
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify({"error": "Expected a JSON object"}), 400
+
+        tag_name = payload.get("tag_name")
+        enabled = payload.get("enabled")
+        scheduled_at = payload.get("scheduled_at")
+        if (
+            not isinstance(tag_name, str)
+            or not tag_name.strip()
+            or not isinstance(enabled, bool)
+            or not isinstance(scheduled_at, str)
+        ):
+            return (
+                jsonify(
+                    {"error": "A tag name, enabled state, and schedule time are required"}
+                ),
+                400,
+            )
+        if tag_name not in helpers.get_all_user_tags():
+            return jsonify({"error": "Tag not found"}), 404
+
+        try:
+            local_dt = datetime.datetime.fromisoformat(scheduled_at)
+            scheduled_dt_utc = (
+                get_utc_from_users_time(local_dt, user)
+                if local_dt.tzinfo is None
+                else local_dt.astimezone(datetime.timezone.utc)
+            )
+        except (ValueError, pytz.UnknownTimeZoneError, pytz.NonExistentTimeError) as error:
+            return jsonify({"error": f"Invalid schedule time: {error}"}), 400
+
+        if scheduled_dt_utc <= datetime.datetime.now(datetime.timezone.utc):
+            return jsonify({"error": "Schedule time must be in the future"}), 400
+
+        job = app.jobs.ScheduleJob(
+            dt=scheduled_dt_utc,
+            func=run_scheduled_tag_update,
+            kwargs={
+                "user_id": user["id"],
+                "tag_name": tag_name,
+                "enabled": enabled,
+            },
+            name=f"Schedule tag '{tag_name}' to {'enable' if enabled else 'disable'}",
+        )
+        user.Append("scheduled_tag_jobs", job["id"], allowDuplicates=False)
+
+        return jsonify(
+            {
+                "job_id": job["id"],
+                "tag_name": tag_name,
+                "enabled": enabled,
+                "scheduled_at": scheduled_dt_utc.isoformat(),
+            }
+        )
+
+    @app.route("/chore/tags/delete_schedule", methods=["POST"])
+    def delete_scheduled_tag_update():
+        user = app.get_current_user()
+        if not user:
+            return jsonify({"error": "Authentication required"}), 401
+
+        payload = request.get_json(silent=True)
+        job_id = payload.get("job_id") if isinstance(payload, dict) else None
+        if isinstance(job_id, bool) or not isinstance(job_id, int):
+            return jsonify({"error": "A valid job_id is required"}), 400
+
+        scheduled_job_ids = user.Get("scheduled_tag_jobs", []) or []
+        if job_id not in scheduled_job_ids:
+            return jsonify({"error": "Scheduled tag job not found"}), 404
+
+        job = app.jobs.GetJob(job_id)
+        if job is not None:
+            job.Delete()
+        user.Remove("scheduled_tag_jobs", job_id, removeAll=True)
+
+        return jsonify({"deleted": True, "job_id": job_id})
 
     @app.route('/chores/settings', methods=["GET", "POST"])
     def chores_settings():
