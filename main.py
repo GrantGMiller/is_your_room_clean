@@ -95,13 +95,18 @@ def index():
     return redirect("/dashboard")
 
 
+@app.route("/app_explainer")
+def app_explainer():
+    return render_template("app_explainer.html")
+
+
 @app.route("/get_snapshot/<device_id>")
 def get_snapshot(device_id):
-    ring_user: RingUser = app.get_current_user()
+    ring_user = app.get_current_user()
     img_id = 'no user'
     if ring_user:
         img_id = ring_user.get_ring_user().get_snapshot(device_id)
-        img: RingImage = app.db.FindOne(RingImage, id=img_id)
+        img = app.db.FindOne(RingImage, id=img_id)
         if img:
             return send_file(img["image_path"])
 
@@ -154,13 +159,16 @@ def dashboard():
 
     if not ring_user:
         # ask for the users email, send them a link
-        return render_template("login/email_input.html")
+        return redirect('/app_explainer')
 
     if ring_user and ring_user.get('access_token', None) is None:
         return render_template("dashboard_unauth.html")
 
     return render_template("dashboard.html", ring_user=ring_user)
 
+@app.route('/loginpage')
+def loginpage():
+    return render_template("login/email_input.html")
 
 @app.route('/events_exist')
 def events_exist():
@@ -763,6 +771,7 @@ def inject_app_values():
         'app_name': getattr(config, 'APP_NAME', '{{ app_name }}'),
         'app_url': getattr(config, 'APP_URL', '/'),
         'money_name': getattr(config, 'MONEY_NAME', 'ChoreBucks'),
+        'ring_app_store_link': config.RING_APP_STORE_LINK,
     }
 
 

@@ -33,6 +33,17 @@
         height: 2rem;
         flex: 0 0 2rem;
       }
+
+      .static-control {
+        cursor: default;
+        transition: none;
+      }
+
+      .static-control:hover {
+        color: var(--bs-btn-color);
+        background-color: var(--bs-btn-bg);
+        border-color: var(--bs-btn-border-color);
+      }
     </style>
   </head>
 
@@ -40,7 +51,10 @@
     {% include "flash_messages.html" %} {% include "navbar.html" %}
     <main class="container py-5">
       <header class="mb-5">
-        <a class="btn btn-outline-secondary btn-sm mb-3" href="/chores/overview">
+        <a
+          class="btn btn-outline-secondary btn-sm mb-3"
+          href="/chores/overview"
+        >
           &larr; Back to chores
         </a>
         <p class="text-uppercase text-muted small fw-semibold mb-2">
@@ -53,21 +67,35 @@
         </p>
       </header>
 
-      <section class="card shadow-sm mb-5" aria-labelledby="quick-start-heading">
+      <section
+        class="card shadow-sm mb-5"
+        aria-labelledby="quick-start-heading"
+      >
         <div class="card-body p-4">
           <h2 class="h4" id="quick-start-heading">In this guide</h2>
           <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-outline-primary" href="#people">1. Add people</a>
-            <a class="btn btn-outline-primary" href="#schedules">2. Set schedules</a>
+            <a class="btn btn-outline-primary" href="#schedules"
+              >2. Create Chores</a
+            >
             <a class="btn btn-outline-primary" href="#tags">3. Add a tag</a>
-            <a class="btn btn-outline-primary" href="#tag-breaks">4. Pause tagged chores</a>
+            <a class="btn btn-outline-primary" href="#tag-breaks"
+              >4. Pause tagged chores</a
+            >
           </div>
         </div>
       </section>
 
-      <section class="guide-step mb-5" id="people" aria-labelledby="people-heading">
+      <section
+        class="guide-step mb-5"
+        id="people"
+        aria-labelledby="people-heading"
+      >
         <div class="d-flex gap-3 align-items-start mb-3">
-          <span class="guide-number rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center fw-bold">1</span>
+          <span
+            class="guide-number rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center fw-bold"
+            >1</span
+          >
           <div>
             <h2 class="h3" id="people-heading">Add at least two people</h2>
             <p class="text-muted">
@@ -78,7 +106,11 @@
             </p>
           </div>
         </div>
-        <div class="screen-preview p-3 p-md-4" role="img" aria-label="Illustration of the Add Person form">
+        <div
+          class="screen-preview p-3 p-md-4"
+          role="img"
+          aria-label="Illustration of the Add Person form"
+        >
           <div class="preview-topbar pb-2 mb-3 d-flex justify-content-between">
             <span class="fw-semibold">Add Person</span>
             <span class="text-muted small">Chores / People</span>
@@ -97,12 +129,21 @@
             <span class="btn btn-primary btn-sm">Save New Person</span>
           </div>
         </div>
-        <p class="form-text mt-2">Illustration of the form; no sample person is saved.</p>
+        <p class="form-text mt-2">
+          Illustration of the form; no sample person is saved.
+        </p>
       </section>
 
-      <section class="guide-step mb-5" id="schedules" aria-labelledby="schedules-heading">
+      <section
+        class="guide-step mb-5"
+        id="schedules"
+        aria-labelledby="schedules-heading"
+      >
         <div class="d-flex gap-3 align-items-start mb-3">
-          <span class="guide-number rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center fw-bold">2</span>
+          <span
+            class="guide-number rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center fw-bold"
+            >2</span
+          >
           <div>
             <h2 class="h3" id="schedules-heading">Create repeating chores</h2>
             <p class="text-muted">
@@ -115,13 +156,17 @@
 
         <div class="row g-3">
           <div class="col-lg-4">
-            <article class="card h-100 shadow-sm border-start border-4 border-success">
+            <article
+              class="card h-100 shadow-sm border-start border-4 border-success"
+            >
               <div class="card-body">
                 <span class="badge text-bg-success mb-2">Daily</span>
                 <h3 class="h5">Clean room</h3>
                 <ol class="mb-0">
                   <li>Name: <strong>Clean room</strong></li>
-                  <li>Choose <strong>Repeat</strong> and <strong>Daily</strong>.</li>
+                  <li>
+                    Choose <strong>Repeat</strong> and <strong>Daily</strong>.
+                  </li>
                   <li>Choose <strong>Evening</strong>.</li>
                   <li>Continue and select the people for this chore.</li>
                 </ol>
@@ -129,21 +174,30 @@
             </article>
           </div>
           <div class="col-lg-4">
-            <article class="card h-100 shadow-sm border-start border-4 border-warning">
+            <article
+              class="card h-100 shadow-sm border-start border-4 border-warning"
+            >
               <div class="card-body">
                 <span class="badge text-bg-warning mb-2">Weekly</span>
                 <h3 class="h5">Take out trash</h3>
                 <ol class="mb-0">
                   <li>Name: <strong>Take out trash</strong></li>
-                  <li>Choose <strong>Repeat</strong> and <strong>Weekly</strong>.</li>
-                  <li>Select <strong>Tuesday</strong> and <strong>Afternoon</strong>.</li>
+                  <li>
+                    Choose <strong>Repeat</strong> and <strong>Weekly</strong>.
+                  </li>
+                  <li>
+                    Select <strong>Tuesday</strong> and
+                    <strong>Afternoon</strong>.
+                  </li>
                   <li>Continue and select the people for this chore.</li>
                 </ol>
               </div>
             </article>
           </div>
           <div class="col-lg-4">
-            <article class="card h-100 shadow-sm border-start border-4 border-info">
+            <article
+              class="card h-100 shadow-sm border-start border-4 border-info"
+            >
               <div class="card-body">
                 <span class="badge text-bg-info mb-2">Monthly</span>
                 <h3 class="h5">Replace water filter</h3>
@@ -151,14 +205,21 @@
                   <li>Name: <strong>Replace water filter</strong></li>
                   <li>Choose <strong>Repeat</strong>.</li>
                   <li>Choose <strong>Another interval</strong>.</li>
-                  <li>Set <strong>Every 1 month</strong>, then continue and assign it.</li>
+                  <li>
+                    Set <strong>Every 1 month</strong>, then continue and assign
+                    it.
+                  </li>
                 </ol>
               </div>
             </article>
           </div>
         </div>
 
-        <div class="screen-preview p-3 p-md-4 mt-4" role="img" aria-label="Illustration of repeating schedule controls">
+        <div
+          class="screen-preview p-3 p-md-4 mt-4"
+          role="img"
+          aria-label="Illustration of repeating schedule controls"
+        >
           <div class="preview-topbar pb-2 mb-3 d-flex justify-content-between">
             <span class="fw-semibold">Create a New Chore</span>
             <span class="text-muted small">Repeat schedule</span>
@@ -183,21 +244,28 @@
 
       <section class="guide-step mb-5" id="tags" aria-labelledby="tags-heading">
         <div class="d-flex gap-3 align-items-start mb-3">
-          <span class="guide-number rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center fw-bold">3</span>
+          <span
+            class="guide-number rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center fw-bold"
+            >3</span
+          >
           <div>
             <h2 class="h3" id="tags-heading">Add a tag such as “school”</h2>
             <p class="text-muted">
-              After creating a chore, open it from the overview to edit it.
-              Find <strong>Tags</strong>, type <strong>school</strong>, and
-              press <strong>Enter</strong>. Save the chore. Add the same tag to
-              each chore you want to manage together.
+              After creating a chore, open it from the overview to edit it. Find
+              <strong>Tags</strong>, type <strong>school</strong>, and press
+              <strong>Enter</strong>. Save the chore. Add the same tag to each
+              chore you want to manage together.
             </p>
             <a class="btn btn-outline-primary btn-sm" href="/chores/overview">
               Go to chores overview
             </a>
           </div>
         </div>
-        <div class="screen-preview p-3 p-md-4" role="img" aria-label="Illustration of adding the school tag to a chore">
+        <div
+          class="screen-preview p-3 p-md-4"
+          role="img"
+          aria-label="Illustration of adding the school tag to a chore"
+        >
           <div class="preview-topbar pb-2 mb-3 d-flex justify-content-between">
             <span class="fw-semibold">Edit chore</span>
             <span class="text-muted small">Tags</span>
@@ -211,38 +279,112 @@
         <p class="form-text mt-2">Illustration of the tag editor.</p>
       </section>
 
-      <section class="guide-step mb-5" id="tag-breaks" aria-labelledby="tag-breaks-heading">
+      <section
+        class="guide-step mb-5"
+        id="tag-breaks"
+        aria-labelledby="tag-breaks-heading"
+      >
         <div class="d-flex gap-3 align-items-start mb-3">
-          <span class="guide-number rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center fw-bold">4</span>
+          <span
+            class="guide-number rounded-circle bg-primary text-white d-inline-flex justify-content-center align-items-center fw-bold"
+            >4</span
+          >
           <div>
-            <h2 class="h3" id="tag-breaks-heading">Pause school chores for a break</h2>
+            <h2 class="h3" id="tag-breaks-heading">
+              Pause school chores for a break
+            </h2>
             <p class="text-muted">
-              On the chores overview, choose <strong>Tag Manager</strong>.
-              Find <strong>school</strong> and select <strong>DISABLE ALL</strong>
-              when holiday break starts. The tagged chores are disabled and
-              unassigned. When school resumes, choose <strong>ENABLE ALL</strong>
+              On the chores overview, choose <strong>Tag Manager</strong>. Find
+              <strong>school</strong> and select
+              <strong>DISABLE ALL</strong> when holiday break starts. The tagged
+              chores are disabled and unassigned. When school resumes, choose
+              <strong>ENABLE ALL</strong>
               for that tag to enable the chores again.
             </p>
+            <div
+              class="screen-preview p-3 p-md-4"
+              role="img"
+              aria-label="Illustration of disabling school chores in Tag Manager"
+            >
+              <div
+                class="preview-topbar pb-2 mb-3 d-flex justify-content-between"
+              >
+                <span class="fw-semibold">Tag Manager</span>
+                <span class="text-muted small">Actions</span>
+              </div>
+              <div
+                class="d-flex justify-content-between align-items-center border rounded bg-white p-3"
+              >
+                <span class="fw-semibold">school</span>
+                <span class="d-flex gap-2">
+                  <span class="btn btn-success btn-sm">ENABLE ALL</span>
+                  <span class="btn btn-danger btn-sm">DISABLE ALL</span>
+                </span>
+              </div>
+            </div>
+            <p class="form-text mt-2">
+              Illustration of the Tag Manager controls.
+            </p>
+            <a class="btn btn-outline-primary btn-sm mb-3" href="/chores/tags">
+              Open the Tag Manager
+            </a>
+            <p class="text-muted">
+              You can also schedule a change ahead of time: open
+              <strong>Scheduled tag changes</strong>, choose
+              <strong>Schedule new tag enable/disable</strong>, select the tag
+              and whether to enable or disable it, then choose a future date and
+              time. For example, schedule school chores to disable at the start
+              of break and enable again before school resumes. You can review or
+              delete scheduled changes in Tag Manager.
+            </p>
+
+            <div
+              class="screen-preview p-3 p-md-4"
+              role="img"
+              aria-label="Illustration of the Schedule a tag change dialog"
+            >
+              <div class="preview-topbar pb-2 mb-3">
+                <span class="fw-semibold">Schedule a tag change</span>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Tag</label>
+                <div class="preview-field">school</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Action</label>
+                <div class="preview-field">Disable</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Date and time</label>
+                <div class="preview-field text-muted">
+                  Choose a future date and time
+                </div>
+                <p class="form-text mb-0">Uses your account timezone.</p>
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <span class="btn btn-outline-secondary btn-sm static-control">
+                  Cancel
+                </span>
+                <span class="btn btn-primary btn-sm static-control">
+                  Schedule
+                </span>
+              </div>
+            </div>
+            <p class="form-text mt-2">
+              Example of a scheduled tag change; this is an illustration, not a
+              live form.
+            </p>
+            <a class="btn btn-outline-primary btn-sm mb-3" href="/chores/tags">
+              Open the Tag Manager
+            </a>
           </div>
         </div>
-        <div class="screen-preview p-3 p-md-4" role="img" aria-label="Illustration of disabling school chores in Tag Manager">
-          <div class="preview-topbar pb-2 mb-3 d-flex justify-content-between">
-            <span class="fw-semibold">Tag Manager</span>
-            <span class="text-muted small">Actions</span>
-          </div>
-          <div class="d-flex justify-content-between align-items-center border rounded bg-white p-3">
-            <span class="fw-semibold">school</span>
-            <span class="d-flex gap-2">
-              <span class="btn btn-success btn-sm">ENABLE ALL</span>
-              <span class="btn btn-danger btn-sm">DISABLE ALL</span>
-            </span>
-          </div>
-        </div>
-        <p class="form-text mt-2">Illustration of the Tag Manager controls.</p>
       </section>
 
       <div class="text-center py-4">
-        <a class="btn btn-primary" href="/chores/overview">Back to chores</a>
+        <a class="btn btn-primary" href="/chores/overview"
+          >Back to chores overview</a
+        >
       </div>
     </main>
   </body>

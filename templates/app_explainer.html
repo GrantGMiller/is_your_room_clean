@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How {{ app_name }} works</title>
+    {% include "js_css.html" %}
+    <style>
+      .explainer-hero {
+        background: linear-gradient(135deg, #183044, #28566a);
+        color: white;
+      }
+
+      .explainer-step {
+        height: 100%;
+      }
+
+      .step-number {
+        display: inline-grid;
+        width: 2.25rem;
+        height: 2.25rem;
+        place-items: center;
+        border-radius: 50%;
+        background: #ef765d;
+        color: white;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    {% include "flash_messages.html" %}
+    {% include "navbar.html" %}
+
+    <main class="container py-5">
+      <section class="explainer-hero rounded-4 p-4 p-md-5 mb-5">
+        <p class="text-uppercase small fw-bold text-info mb-2">
+          A little help keeping rooms tidy
+        </p>
+        <h1 class="display-5 fw-bold">What does {{ app_name }} do?</h1>
+        <p class="lead mb-4">
+          {{ app_name }} works with your Ring cameras to give you an at-a-glance
+          room cleanliness estimate. When a camera reports motion, the app gets
+          a snapshot and uses AI to provide a score and a short description.
+        </p>
+        <a
+          class="btn btn-warning btn-lg"
+          href="{{ ring_app_store_link }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Visit the Ring App Store
+        </a>
+      </section>
+
+      <section class="mb-5" aria-labelledby="getting-started-heading">
+        <h2 class="h3 mb-4" id="getting-started-heading">How to get started</h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <article class="card explainer-step shadow-sm">
+              <div class="card-body p-4">
+                <span class="step-number mb-3">1</span>
+                <h3 class="h5">Subscribe in the Ring App Store</h3>
+                <p class="text-muted">
+                  Subscribe to {{ app_name }} in the Ring App Store. This will
+                  automatically create an account for this app.
+                </p>
+                <a
+                  class="btn btn-outline-primary me-2 mb-2"
+                  href="{{ ring_app_store_link }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Subscribe in Ring
+                </a>
+                <a class="btn btn-outline-secondary mb-2" href="/loginpage">
+                  Sign in with email
+                </a>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-6">
+            <article class="card explainer-step shadow-sm">
+              <div class="card-body p-4">
+                <span class="step-number mb-3">2</span>
+                <h3 class="h5">Check your room dashboard</h3>
+                <p class="text-muted">
+                  After connecting your Ring cameras, you will see a summary of
+                  each room's cleanliness along with a description of what you
+                  can do to improve the room cleanliness.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="card shadow-sm border-0 mb-5"
+        aria-labelledby="chores-heading"
+      >
+        <div
+          class="card-body p-4 p-md-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+        >
+          <div>
+            <h2 class="h4" id="chores-heading">Don’t have a Ring camera?</h2>
+            <p class="text-muted mb-0">
+              You can still use {{ app_name }} to track household chores. A Ring
+              camera isn’t needed for the chores features.
+            </p>
+          </div>
+          <a
+            class="btn btn-outline-primary flex-shrink-0"
+            href="/chores/explainer"
+          >
+            Read the chores guide
+          </a>
+        </div>
+      </section>
+
+      <p class="small text-muted mb-0">
+        Cleanliness scores are AI-generated estimates based on available camera
+        snapshots; they may not always be accurate.
+      </p>
+    </main>
+  </body>
+</html>

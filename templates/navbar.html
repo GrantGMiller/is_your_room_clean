@@ -17,6 +17,12 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav ms-auto">
+        <a
+          class="nav-item nav-link {% if request.path == '/app_explainer' %}active{% endif %}"
+          href="/app_explainer"
+        >
+          How it works
+        </a>
         {%
           if current_user and current_user.get and current_user.get('access_token', None) and not
           current_user.is_wall_user
@@ -101,7 +107,9 @@
           <a class="nav-item nav-link" href="/logout"> Sign Out </a>
         {% else %}
           {% if request.path != '/dashboard' %}
-            <a class="nav-item nav-link" href="/"> Sign In </a>
+            <a class="nav-item nav-link" href="/loginpage"> Sign In </a>
+
+            <a class="nav-item nav-link" href="/loginpage"> Create Account </a>
           {% endif %}
         {% endif %}
         {%
