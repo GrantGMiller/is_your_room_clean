@@ -130,7 +130,11 @@
         </section>
       {% endif %}
       {# amazon stuff below here #}
-      {% if enabled_features.amazon and amazon_assignment %}
+      {%
+        if enabled_features.amazon and
+        current_user.get_ring_user().GetItem('enabled_features', 'amazon') and
+        amazon_assignment
+      %}
         <section
           class="card shadow-sm mt-4"
           aria-labelledby="amazon-time-heading"

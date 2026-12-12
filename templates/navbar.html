@@ -182,7 +182,7 @@
               {% endif %}
               {%
                 if current_user and current_user.is_authenticated and not current_user.is_wall_user and
-                current_user.GetItem('enabled_features', 'amazon')
+                current_user.GetItem('enabled_features', 'amazon') and enabled_features.amazon
               %}
                 <li>
                   <a

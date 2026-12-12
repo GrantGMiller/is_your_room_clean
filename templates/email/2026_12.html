@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hello and Happy Holidays</title>
+  </head>
+  <body
+    style="margin: 0; padding: 0; background-color: #f3f6f9; color: #243447; font-family: Arial, Helvetica, sans-serif;"
+  >
+    <div style="padding: 32px 16px">
+      <div style="width: 100%; max-width: 640px; margin: 0 auto">
+        <div
+          style="padding: 28px 24px; background-color: #ffffff; border-top: 5px solid #0d6efd; border-radius: 8px;"
+        >
+          <div
+            style="margin-bottom: 12px; color: #0d6efd; font-size: 13px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase;"
+          >
+            <a
+              href="{{ app_url }}"
+              style="color: #0d6efd; text-decoration: underline;"
+            >
+              DidYouCleanYourRoom.com
+            </a>
+          </div>
+
+          <h1
+            style="margin: 0 0 16px; color: #172b4d; font-size: 28px; line-height: 1.3;"
+          >
+            Hello and Happy Holidays.
+          </h1>
+
+          <p style="margin: 0 0 16px; color: #52606d; font-size: 16px; line-height: 1.6;">
+            Thank you for using the DidYouCleanYourRoom app. The holidays are
+            approaching, which made me realize we need a way to disable all
+            school-related chores during the holiday break.
+          </p>
+
+          <p style="margin: 0 0 16px; color: #52606d; font-size: 16px; line-height: 1.6;">
+            You can now tag each chore with something like &ldquo;school&rdquo;
+            or &ldquo;dance class&rdquo; or whatever to group your chores
+            together.
+          </p>
+
+          <table
+            role="presentation"
+            cellpadding="0"
+            cellspacing="0"
+            width="100%"
+            style="margin: 0 0 20px; border: 1px solid #dfe5eb; border-radius: 6px; background-color: #ffffff;"
+          >
+            <tr>
+              <td
+                style="padding: 12px 16px; border-bottom: 1px solid #dfe5eb; background-color: #f8f9fa; color: #172b4d; font-size: 16px; font-weight: bold;"
+              >
+                Edit Chore
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 16px">
+                <p style="margin: 0 0 10px; color: #243447; font-size: 15px; font-weight: bold;">
+                  Tags
+                </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td
+                      style="padding: 10px; border: 1px solid #ced4da; border-radius: 5px;"
+                    >
+                      <span
+                        style="display: inline-block; padding: 6px 10px; border-radius: 16px; background-color: #6c757d; color: #ffffff; font-size: 14px;"
+                        >school &nbsp; &times;</span
+                      >
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin: 8px 0 0; color: #6c757d; font-size: 13px;">
+                  Type a tag and press Enter
+                </p>
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin: 0 0 16px; color: #52606d; font-size: 16px; line-height: 1.6;">
+            You can then quickly enable or disable all those tagged chores
+            from the
+            <a href="{{ app_url }}/chores/tags" style="color: #0d6efd;"
+              >Tag Manager page</a
+            >.
+          </p>
+
+          <table
+            role="presentation"
+            cellpadding="0"
+            cellspacing="0"
+            width="100%"
+            style="margin: 0 0 20px; border: 1px solid #dfe5eb; border-radius: 6px; background-color: #ffffff;"
+          >
+            <tr>
+              <td
+                style="padding: 12px 16px; border-bottom: 1px solid #dfe5eb; background-color: #f8f9fa; color: #172b4d; font-size: 16px; font-weight: bold;"
+              >
+                Tag Manager
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 16px">
+                <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td
+                      style="padding: 14px 8px; border-bottom: 1px solid #dfe5eb; color: #243447; font-size: 15px;"
+                    >
+                      school
+                    </td>
+                    <td
+                      align="right"
+                      style="padding: 14px 8px; border-bottom: 1px solid #dfe5eb; white-space: nowrap;"
+                    >
+                      <span
+                        style="display: inline-block; padding: 8px 10px; border-radius: 4px; background-color: #198754; color: #ffffff; font-size: 12px; font-weight: bold;"
+                        >ENABLE ALL</span
+                      >
+                      &nbsp;
+                      <span
+                        style="display: inline-block; padding: 8px 10px; border-radius: 4px; background-color: #dc3545; color: #ffffff; font-size: 12px; font-weight: bold;"
+                        >DISABLE ALL</span
+                      >
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 14px 8px; color: #243447; font-size: 15px;">
+                      dance class
+                    </td>
+                    <td align="right" style="padding: 14px 8px; white-space: nowrap;">
+                      <span
+                        style="display: inline-block; padding: 8px 10px; border-radius: 4px; background-color: #198754; color: #ffffff; font-size: 12px; font-weight: bold;"
+                        >ENABLE ALL</span
+                      >
+                      &nbsp;
+                      <span
+                        style="display: inline-block; padding: 8px 10px; border-radius: 4px; background-color: #dc3545; color: #ffffff; font-size: 12px; font-weight: bold;"
+                        >DISABLE ALL</span
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin: 0 0 16px; color: #52606d; font-size: 16px; line-height: 1.6;">
+            You can also schedule this enable/disable for the future. For
+            example, I have scheduled all the &ldquo;school&rdquo; chores to
+            disable on the last day before holiday break, and re-enable after
+            holiday break.
+          </p>
+
+          <table
+            role="presentation"
+            cellpadding="0"
+            cellspacing="0"
+            width="100%"
+            style="margin: 0 0 20px; border: 1px solid #dfe5eb; border-radius: 6px; background-color: #ffffff;"
+          >
+            <tr>
+              <td
+                style="padding: 12px 16px; border-bottom: 1px solid #dfe5eb; background-color: #f8f9fa; color: #172b4d; font-size: 16px; font-weight: bold;"
+              >
+                Schedule a tag change
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 16px">
+                <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td style="padding: 0 12px 12px 0; width: 50%;">
+                      <p style="margin: 0 0 6px; color: #243447; font-size: 13px; font-weight: bold;">
+                        Tag
+                      </p>
+                      <div
+                        style="padding: 10px; border: 1px solid #ced4da; border-radius: 4px; color: #243447; font-size: 14px;"
+                      >
+                        school
+                      </div>
+                    </td>
+                    <td style="padding: 0 0 12px 12px; width: 50%;">
+                      <p style="margin: 0 0 6px; color: #243447; font-size: 13px; font-weight: bold;">
+                        Action
+                      </p>
+                      <div
+                        style="padding: 10px; border: 1px solid #ced4da; border-radius: 4px; color: #243447; font-size: 14px;"
+                      >
+                        Disable
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="padding-top: 4px;">
+                      <p style="margin: 0 0 6px; color: #243447; font-size: 13px; font-weight: bold;">
+                        Date and time
+                      </p>
+                      <div
+                        style="padding: 10px; border: 1px solid #ced4da; border-radius: 4px; color: #243447; font-size: 14px;"
+                      >
+                        2026-12-18 11:59 PM
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin: 14px 0 0; color: #6c757d; font-size: 13px;">
+                  Times use your account timezone.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="padding: 12px 16px; border-top: 1px solid #dfe5eb; text-align: right;"
+              >
+                <span
+                  style="display: inline-block; padding: 9px 14px; border-radius: 4px; background-color: #0d6efd; color: #ffffff; font-size: 14px; font-weight: bold;"
+                  >Schedule</span
+                >
+              </td>
+            </tr>
+          </table>
+
+          <table
+            role="presentation"
+            cellpadding="0"
+            cellspacing="0"
+            width="100%"
+            style="margin: 0 0 20px; border: 1px solid #dfe5eb; border-radius: 6px; background-color: #ffffff;"
+          >
+            <tr>
+              <td
+                colspan="3"
+                style="padding: 12px 16px; border-bottom: 1px solid #dfe5eb; background-color: #f8f9fa; color: #172b4d; font-size: 16px; font-weight: bold;"
+              >
+                Scheduled tag changes
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #dfe5eb; color: #52606d; font-size: 12px; font-weight: bold;">
+                Tag
+              </td>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #dfe5eb; color: #52606d; font-size: 12px; font-weight: bold;">
+                Action
+              </td>
+              <td style="padding: 10px 12px; border-bottom: 1px solid #dfe5eb; color: #52606d; font-size: 12px; font-weight: bold;">
+                Scheduled for
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 12px; border-bottom: 1px solid #dfe5eb; color: #243447; font-size: 13px;">
+                school
+              </td>
+              <td style="padding: 12px; border-bottom: 1px solid #dfe5eb; color: #243447; font-size: 13px;">
+                Disable
+              </td>
+              <td style="padding: 12px; border-bottom: 1px solid #dfe5eb; color: #243447; font-size: 13px;">
+                Dec 18, 2026 at 11:59 PM
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 12px; color: #243447; font-size: 13px;">
+                school
+              </td>
+              <td style="padding: 12px; color: #243447; font-size: 13px;">
+                Enable
+              </td>
+              <td style="padding: 12px; color: #243447; font-size: 13px;">
+                Jan 4, 2027 at 7:00 AM
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin: 0 0 16px; color: #52606d; font-size: 16px; line-height: 1.6;">
+            Thanks to everyone who has a paid subscription to
+            DidYouCleanYourRoom.com. We have officially reached the break-even
+            point, which means I am no longer losing money by running this app
+            lol.
+          </p>
+
+          <p style="margin: 0 0 16px; color: #52606d; font-size: 16px; line-height: 1.6;">
+            I hope you all enjoy time this holiday with people who love you,
+            and I&apos;ll see you next year!
+          </p>
+
+          <p style="margin: 24px 0 0; color: #52606d; font-size: 16px; line-height: 1.6;">
+            - Grant :-)
+          </p>
+
+          <p style="margin: 24px 0 0; padding-top: 16px; border-top: 1px solid #dfe5eb; color: #7b8794; font-size: 12px; line-height: 1.5;">
+            &ldquo;The easiest way to make a small fortune is to start with a
+            large one.&rdquo; - probably someone like me
+          </p>
+
+          <p style="margin: 16px 0 0; color: #7b8794; font-size: 12px; line-height: 1.5;">
+            If you no longer want to receive these emails,
+            <a href="{{ unsubscribe_link }}" style="color: #0d6efd;">
+              unsubscribe here
+            </a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
