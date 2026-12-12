@@ -407,6 +407,8 @@ def setup(a: Application):
             },
             name=f"Schedule tag '{tag_name}' to {'enable' if enabled else 'disable'}",
         )
+        job['tag_name'] = tag_name
+        job['enabled'] = enabled
         user.Append("scheduled_tag_jobs", job["id"], allowDuplicates=False)
 
         return jsonify(
