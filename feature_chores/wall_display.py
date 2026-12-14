@@ -42,19 +42,24 @@ def setup(a: Application):
             person['color'] = color
             return jsonify({"color": color})
 
+        ring_user = app.get_current_user().get_ring_user()
+        require_chores_done = (
+            ring_user.GetItem(
+                'nintendo_rewards', 'require_chores_done', False
+            )
+            is True
+        )
+        nintendo_time_blocked = (
+            require_chores_done and person.get_number_of_undone_chores() > 0
+        )
+
         device_name = person.get('nintendo_device_name', None)
         key = f'nintendo_settings_{device_name}'
-        data = app.get_current_user().get_ring_user().Get(key, {})
+        data = ring_user.Get(key, {})
         rooms_to_clean = data.get('room_names_to_clean', []) or []
-        current_cleanliness = (
-            app.get_current_user()
-            .get_ring_user()
-            .Get('last_clean_score', {})
-            or {}
-        )
+        current_cleanliness = ring_user.Get('last_clean_score', {}) or {}
         minimum_cleanliness = data.get('minimum_cleanliness', 50)
 
-        ring_user = app.get_current_user().get_ring_user()
         print('ring_user.Get(chromebook)=', ring_user.Get('chromebook'))
         # chromebook stuff
         assigned_devices = (
@@ -80,6 +85,8 @@ def setup(a: Application):
             minimum_cleanliness=minimum_cleanliness,
             chromebook_assignment=chromebook_assignment,
             amazon_assignment=amazon_assignment,
+            require_chores_done=require_chores_done,
+            nintendo_time_blocked=nintendo_time_blocked,
         )
 
     @app.route('/wall_display/person/<int:person_id>/sticker_archive')
@@ -122,6 +129,14 @@ def setup(a: Application):
             return jsonify({"error": "No Nintendo device is associated with this person"}), 400
 
         user = app.get_current_user().get_ring_user()
+        if (
+            user.GetItem('nintendo_rewards', 'require_chores_done', False)
+            and person.get_number_of_undone_chores() > 0
+        ):
+            return jsonify({
+                "error": "All chores must be completed to add Nintendo time"
+            }), 403
+
         settings = user.Get(f'nintendo_settings_{device_name}', {}) or {}
         rooms_to_clean = settings.get('room_names_to_clean', []) or []
         minimum_cleanliness = int(settings.get('minimum_cleanliness', 50))

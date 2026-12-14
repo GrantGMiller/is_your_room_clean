@@ -54,6 +54,9 @@ class Person(BaseTable):
     num_of_completed_chores: int = 0
     tags_enabled: Dict[str, bool] = {}
 
+    def get_number_of_undone_chores(self) -> int:
+        return self.get_number_of_chores_assigned() - self.get_number_of_chores_completed()
+
     def enable_tag(self, tag: str):
         self.SetItem('tags_enabled', tag, True)
 

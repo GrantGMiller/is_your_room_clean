@@ -19,6 +19,7 @@ def setup(a: Application):
             'reward-with-nintendo-time',  # turn rewards on/off
             'nintendo_reward_minutes',  # number of minutes rewarded
             'nintendo_reward_chores',  # number of chores completed
+            'require_chores_done',  # require all chores before adding Nintendo time
         ]:
             form_value = request.json.get(form_name)
             user.SetItem('nintendo_rewards', form_name, form_value)

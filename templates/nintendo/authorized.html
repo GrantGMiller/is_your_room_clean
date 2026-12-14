@@ -132,6 +132,30 @@
 
       <section
         class="card shadow-sm mt-5"
+        aria-labelledby="nintendo-chores-requirement-heading"
+        id="nintendo-chores-requirement-settings"
+      >
+        <div class="card-body p-4">
+          <h2 class="h4 mb-3" id="nintendo-chores-requirement-heading">
+            Nintendo time settings
+          </h2>
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="require-chores-done"
+              name="require_chores_done"
+              {% if nintendo_rewards.get('require_chores_done') %}checked{% endif %}
+            />
+            <label class="form-check-label" for="require-chores-done">
+              Require all chores to be done before adding time to Nintendo devices
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="card shadow-sm mt-5"
         aria-labelledby="chore-reward-heading"
         id="chore-reward-settings"
       >
@@ -174,14 +198,14 @@
             />
             <span>chores completed</span>
           </div>
-          <p
-            id="nintendo-rewards-status"
-            class="mt-3 mb-0"
-            role="status"
-            hidden
-          ></p>
         </div>
       </section>
+      <p
+        id="nintendo-rewards-status"
+        class="mt-3 mb-0"
+        role="status"
+        hidden
+      ></p>
     </main>
 
     <div
@@ -274,6 +298,9 @@
           nintendo_reward_chores: document.getElementById(
             "nintendo-reward-chores",
           ).value,
+          require_chores_done: document.getElementById(
+            "require-chores-done",
+          ).checked,
         };
 
         rewardStatus.hidden = true;
@@ -288,13 +315,13 @@
               `Failed to save reward settings: ${response.status}`,
             );
           }
-          rewardStatus.textContent = "Reward settings saved.";
+          rewardStatus.textContent = "Nintendo settings saved.";
           rewardStatus.classList.remove("text-danger");
           rewardStatus.classList.add("text-success");
         } catch (error) {
           console.error("Failed to save Nintendo reward settings", error);
           rewardStatus.textContent =
-            "Unable to save reward settings. Please try again.";
+            "Unable to save Nintendo settings. Please try again.";
           rewardStatus.classList.remove("text-success");
           rewardStatus.classList.add("text-danger");
         } finally {
@@ -309,6 +336,9 @@
 
       rewardSettings.addEventListener("input", scheduleRewardSettingsSave);
       rewardSettings.addEventListener("change", scheduleRewardSettingsSave);
+      document
+        .getElementById("require-chores-done")
+        .addEventListener("change", scheduleRewardSettingsSave);
 
       async function fetchPlaytime(deviceName, endpoint, property) {
         const response = await fetch(

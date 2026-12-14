@@ -250,14 +250,18 @@
                 data-bs-toggle="modal"
                 data-bs-target="#personAddTimeModal"
                 {%
-                  if nintendo_time
-                  < 1
+                  if nintendo_time_blocked or nintendo_time < 1
                 %}
                   disabled
                 {% endif %}
               >
                 Send Time to Nintendo
               </button>
+              {% if require_chores_done and nintendo_time_blocked %}
+                <p class="text-danger mt-2 mb-0">
+                  All chores must be completed to add Nintendo time.
+                </p>
+              {% endif %}
               {% if nintendo_time >= 60 %}
                 <button
                   type="button"
