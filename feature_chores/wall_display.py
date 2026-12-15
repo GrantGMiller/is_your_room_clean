@@ -42,7 +42,11 @@ def setup(a: Application):
             person['color'] = color
             return jsonify({"color": color})
 
-        ring_user = app.get_current_user().get_ring_user()
+        user = app.get_current_user()
+        if not user:
+            return "User not found", 404
+        
+        ring_user = user.get_ring_user()
         require_chores_done = (
             ring_user.GetItem(
                 'nintendo_rewards', 'require_chores_done', False
@@ -128,7 +132,11 @@ def setup(a: Application):
         if not device_name:
             return jsonify({"error": "No Nintendo device is associated with this person"}), 400
 
-        user = app.get_current_user().get_ring_user()
+        current_user = app.get_current_user()
+        if not current_user:
+            return jsonify({"error": "User not found"}), 404
+        
+        user = current_user.get_ring_user()
         if (
             user.GetItem('nintendo_rewards', 'require_chores_done', False)
             and person.get_number_of_undone_chores() > 0

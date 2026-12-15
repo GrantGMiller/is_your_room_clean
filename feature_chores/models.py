@@ -719,7 +719,7 @@ def assign_chore_to_persons(chore_id: int, person_id: int = -1, debug: bool = Fa
     if this is a random chore, then person_id will be -1
     '''
     with app.app_context():
-        chore: Chore = app.db.FindOne(Chore, id=chore_id)
+        chore = app.db.FindOne(Chore, id=chore_id)
         if chore is None:
             print(f"Chore with id {chore_id} not found.")
             return
