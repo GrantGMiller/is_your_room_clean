@@ -116,9 +116,15 @@
               type="button"
               data-bs-toggle="modal"
               data-bs-target="#addChromebookTimeModal"
+              {% if chromebook_time_blocked %}disabled{% endif %}
             >
               Add time to Chromebook
             </button>
+            {% if chromebook_require_chores_done and chromebook_time_blocked %}
+              <p class="text-danger mt-2 mb-0">
+                Complete all chores before adding Chromebook time.
+              </p>
+            {% endif %}
             <p
               id="add-chromebook-time-status"
               class="mt-3 mb-0"
@@ -153,9 +159,15 @@
               type="button"
               data-bs-toggle="modal"
               data-bs-target="#addAmazonTimeModal"
+              {% if amazon_time_blocked %}disabled{% endif %}
             >
               Add time to Amazon Devices
             </button>
+            {% if amazon_require_complete_chores and amazon_time_blocked %}
+              <p class="text-danger mt-2 mb-0">
+                Complete all chores before adding Amazon time.
+              </p>
+            {% endif %}
             <p
               id="add-amazon-time-status"
               class="mt-3 mb-0"
@@ -210,7 +222,7 @@
           </div>
           <div class="card-body pt-0">
             <p class="mb-3">
-              Available Nintendo time:
+              Available time:
               <strong id="nintendo-time-balance">{{ nintendo_time }}</strong>
               minutes
             </p>
@@ -218,6 +230,11 @@
               These rooms must be at least
               <b>{{ minimum_cleanliness }}%</b> clean before you can add
               Nintendo time.
+              {% if nintendo_time_blocked %}
+                <span class="text-danger">
+                  You must also complete all chores before adding time.</span
+                >
+              {% endif %}
             </p>
 
             {% if rooms_to_clean %}
@@ -249,9 +266,7 @@
                 id="send-time-to-nintendo-button"
                 data-bs-toggle="modal"
                 data-bs-target="#personAddTimeModal"
-                {%
-                  if nintendo_time_blocked or nintendo_time < 1
-                %}
+                {% if nintendo_time_blocked or nintendo_time < 1 %}
                   disabled
                 {% endif %}
               >

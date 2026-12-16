@@ -71,6 +71,33 @@
             </div>
           </section>
 
+          <section class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+              <h2 class="h4 mb-3">Chromebook time settings</h2>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="chromebook-require-chores-done"
+                  data-setting-endpoint="/chromebook/settings"
+                  {% if user.Get('chromebook_require_chores_done', False) %}checked{% endif %}
+                />
+                <label
+                  class="form-check-label"
+                  for="chromebook-require-chores-done"
+                >
+                  Require chores to be done before adding time to Chromebook
+                </label>
+              </div>
+              <p
+                id="chromebook-settings-status"
+                class="mt-3 mb-0"
+                role="status"
+                hidden
+              ></p>
+            </div>
+          </section>
+
           <section class="card shadow-sm">
             <div class="card-body p-4 p-md-5">
               <h1 class="h2 mb-4">Assign Chromebook devices</h1>
@@ -198,6 +225,12 @@
     <script>
       const assignDeviceForm = document.getElementById("assign-device-form");
       const assignmentMessage = document.getElementById("assignment-message");
+      const chromebookChoresSetting = document.getElementById(
+        "chromebook-require-chores-done",
+      );
+      const chromebookSettingsStatus = document.getElementById(
+        "chromebook-settings-status",
+      );
       const addTimeForm = document.getElementById("add-time-form");
       const addTimeModalElement = document.getElementById("add-time-modal");
       const addTimeModal = bootstrap.Modal.getOrCreateInstance(
@@ -210,6 +243,38 @@
       const assignDeviceButton = assignDeviceForm.querySelector(
         'button[type="submit"]',
       );
+
+      chromebookChoresSetting.addEventListener("change", async () => {
+        chromebookSettingsStatus.hidden = true;
+        try {
+          const response = await fetch(
+            chromebookChoresSetting.dataset.settingEndpoint,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                state: chromebookChoresSetting.checked,
+              }),
+            },
+          );
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(
+              result.error || "Unable to save Chromebook settings.",
+            );
+          }
+          chromebookSettingsStatus.textContent =
+            "Chromebook settings saved.";
+          chromebookSettingsStatus.className = "text-success mt-3 mb-0";
+        } catch (error) {
+          console.error("Failed to save Chromebook settings", error);
+          chromebookSettingsStatus.textContent =
+            error.message || "Unable to save Chromebook settings. Please try again.";
+          chromebookSettingsStatus.className = "text-danger mt-3 mb-0";
+        } finally {
+          chromebookSettingsStatus.hidden = false;
+        }
+      });
 
       addTimeModalElement.addEventListener("show.bs.modal", (event) => {
         addTimePersonId =

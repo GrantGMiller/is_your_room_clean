@@ -80,6 +80,20 @@ def setup(a: Application):
         print('temp=', ring_user.Get('amazon'))
         amazon_assignment = (ring_user.GetItem('amazon', 'assigned_devices', {}) or {}).get(str(person_id))
         print('amazon_assignment:', amazon_assignment )
+        amazon_require_complete_chores = (
+            ring_user.Get('amazon_require_complete_chores', False) is True
+        )
+        amazon_time_blocked = (
+            amazon_require_complete_chores
+            and person.get_number_of_undone_chores() > 0
+        )
+        chromebook_require_chores_done = (
+            ring_user.Get('chromebook_require_chores_done', False) is True
+        )
+        chromebook_time_blocked = (
+            chromebook_require_chores_done
+            and person.get_number_of_undone_chores() > 0
+        )
 
         return render_template(
             'chores/wall_display/person_page.html',
@@ -89,6 +103,10 @@ def setup(a: Application):
             minimum_cleanliness=minimum_cleanliness,
             chromebook_assignment=chromebook_assignment,
             amazon_assignment=amazon_assignment,
+            amazon_require_complete_chores=amazon_require_complete_chores,
+            amazon_time_blocked=amazon_time_blocked,
+            chromebook_require_chores_done=chromebook_require_chores_done,
+            chromebook_time_blocked=chromebook_time_blocked,
             require_chores_done=require_chores_done,
             nintendo_time_blocked=nintendo_time_blocked,
         )

@@ -74,6 +74,20 @@ def setup(a: Application):
             'user': user.ui_safe()
         })
 
+    @app.route('/chromebook/settings', methods=['POST'])
+    def chromebook_settings():
+        user = app.get_current_user()
+        if not user:
+            return jsonify({'error': 'Unrecognized user', 'category': 'danger'}), 404
+
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict) or not isinstance(payload.get('state'), bool):
+            return jsonify({'error': 'Invalid setting state', 'category': 'danger'}), 400
+
+        state = payload['state']
+        user.Set('chromebook_require_chores_done', bool(state))
+        return jsonify({'chromebook_require_chores_done': bool(state)})
+
     @app.route('/chromebook/unassign/<int:person_id>')
     def unassign_device(person_id):
         user = app.get_current_user()

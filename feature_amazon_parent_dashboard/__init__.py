@@ -71,6 +71,20 @@ def setup(a: Application):
             'user': user.ui_safe()
         })
 
+    @app.route('/amazon/settings', methods=['POST'])
+    def amazon_settings():
+        user = app.get_current_user()
+        if not user:
+            return jsonify({'error': 'Unrecognized user', 'category': 'danger'}), 404
+
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict) or not isinstance(payload.get('state'), bool):
+            return jsonify({'error': 'Invalid setting state', 'category': 'danger'}), 400
+
+        state = payload['state']
+        user.Set('amazon_require_complete_chores', bool(state))
+        return jsonify({'amazon_require_complete_chores': bool(state)})
+
     @app.route('/amazon/unassign/<int:person_id>')
     def amazon_unassign_device(person_id):
         user = app.get_current_user()
