@@ -1,5 +1,6 @@
 from urllib.parse import unquote
 
+import amazon_parent_dashboard
 from amazon_parent_dashboard import ParentDashboard
 from flask import render_template, flash, redirect, request, jsonify
 
@@ -24,7 +25,7 @@ def setup(a: Application):
             cookie_string = str(request.form.get('cookie_string'))
 
             if cookie_string:
-                user.SetItem('amazon', 'cookie_string', str(unquote(cookie_string)))
+                user.Set('amazon_cookies',  amazon_parent_dashboard._parse_cookies(unquote(cookie_string)))
                 pd = get_parent_dashboard()
 
         if not pd:
@@ -89,6 +90,7 @@ def setup(a: Application):
         user = app.get_current_user()
         if not user:
             return jsonify({'error': 'Unrecognized user', 'category': 'danger'}), 404
+        
         user = user.get_ring_user()
         person = app.get_person(person_id)
         if not person:
@@ -99,9 +101,8 @@ def setup(a: Application):
 
         pd = get_parent_dashboard()
         if not pd:
-            return jsonify({'error': 'FamilyLink not configured', 'category': 'danger'}), 404
+            return jsonify({'error': 'Amazon not configured', 'category': 'danger'}), 404
 
-        # Assuming FamilyLinkWithBonusTime has a method to add bonus time
 
         data = user.GetItem('amazon', 'assigned_devices', {}) or {}
         if str(person_id) not in data:
@@ -123,7 +124,11 @@ def setup(a: Application):
     @app.route('/amazon/logout')
     def amazon_logout():
         user = app.get_current_user()
-        user.SetItem('amazon', 'cookie_string', None)
+        if not user:
+            flash('Unrecognized user', 'danger')
+            return redirect('/')
+        
+        user.Set('amazon_cookies', None)
         flash('Logged out of Parent Dashboard', 'success')
         return redirect('/amazon')
         return jsonify(user.ui_safe())
@@ -136,17 +141,15 @@ def get_parent_dashboard():
             return None
         user = user.get_ring_user()
 
-        cookie_string = user.GetItem('amazon', 'cookie_string', None)
-        if not cookie_string:
+        try:
+            pd = ParentDashboard(
+                get_cookies=user.get_amazon_cookies,
+                save_cookies=user.save_amazon_cookies,
+            )
+            return pd
+        except Exception as e:
+            print(f"Error initializing ParentDashboard: {e}")
             return None
+        
+        
 
-        if cookie_string:
-            try:
-                return ParentDashboard(
-                    cookies=cookie_string,
-                )
-            except Exception as e:
-                if '403: CSRF error' in str(e):
-                    return None
-
-        return None

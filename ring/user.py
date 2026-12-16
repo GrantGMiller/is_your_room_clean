@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 from typing import Optional, TypedDict, cast
 
+import amazon_parent_dashboard
 import flask_login
 import requests
 from flask import flash
@@ -59,6 +60,23 @@ class RingUser(flask_login.UserMixin, BaseTable):
     is_unsubscribed: bool = False
     last_interaction_dt_utc: Optional[datetime.datetime] = None
     chromebook: dict = {}
+
+    def get_amazon_cookies(self):
+        print('get_amazon_cookies')
+        return self.Get('amazon_cookies', {})
+
+    def save_amazon_cookies(self, cookies_dict: dict):
+        print   ('save_amazon_cookies', cookies_dict)
+        user = self.app.db.FindOne(RingUser, id=self['id'])
+        if user is None:
+            raise LookupError(
+                f"RingUser {self['id']} was not found while saving Amazon cookies"
+            )
+        new_cookies = user.Get('amazon_cookies', {})
+        if isinstance(new_cookies, str):
+            new_cookies = amazon_parent_dashboard._parse_cookies(new_cookies)
+        new_cookies.update(cookies_dict)
+        user.Set('amazon_cookies', new_cookies)
 
     def save_chromebook_cookies(self, cookies_dict: dict):
         user = self.app.db.FindOne(RingUser, id=self['id'])
@@ -159,6 +177,7 @@ class RingUser(flask_login.UserMixin, BaseTable):
             ret['afternoon_time'] = datetime.time(hour=12, minute=0).isoformat()
         if 'evening_time' not in ret:
             ret['evening_time'] = datetime.time(hour=17, minute=0).isoformat()
+        ret = cast(ChoreSettings, ret)
         return ret
 
     def get_id(self, *a, **k):

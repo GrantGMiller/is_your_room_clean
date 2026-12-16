@@ -836,4 +836,4 @@ app.get_user_local_dt_from_utc = get_user_local_dt_from_utc
 update_archive_sticker_job()
 
 if __name__ == "__main__":
-    app.run(port=3888, debug=True)
+    app.run(host='localhost', port=3888, debug=True)
