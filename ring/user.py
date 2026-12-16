@@ -62,7 +62,7 @@ class RingUser(flask_login.UserMixin, BaseTable):
     chromebook: dict = {}
 
     def get_amazon_cookies(self):
-        print('get_amazon_cookies')
+        print('get_amazon_cookies returning', self.Get('amazon_cookies', {}))
         return self.Get('amazon_cookies', {})
 
     def save_amazon_cookies(self, cookies_dict: dict):

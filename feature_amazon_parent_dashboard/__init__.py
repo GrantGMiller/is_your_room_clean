@@ -5,7 +5,7 @@ from amazon_parent_dashboard import ParentDashboard
 from flask import render_template, flash, redirect, request, jsonify
 
 from app_types import Application
-
+import config
 
 def setup(a: Application):
     global app
@@ -145,10 +145,12 @@ def get_parent_dashboard():
             pd = ParentDashboard(
                 get_cookies=user.get_amazon_cookies,
                 save_cookies=user.save_amazon_cookies,
+                debug='localhost' in config.SERVER_HOST_URL
             )
             return pd
         except Exception as e:
             print(f"Error initializing ParentDashboard: {e}")
+            flash('Error initializing ParentDashboard: ' + str(e), 'danger')
             return None
         
         

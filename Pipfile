@@ -17,7 +17,7 @@ pyqrcode = "*"
 pypng = "*"
 ns-parental-controls = "*"
 familylink-bonustime = "==2.0.1"
-amazon-parent-dashboard = "==2.0.1"
+amazon-parent-dashboard = "==2.0.2"
 
 [dev-packages]
 black = "==24.8.0"
