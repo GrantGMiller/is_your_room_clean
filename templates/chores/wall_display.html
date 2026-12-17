@@ -88,7 +88,11 @@
               >
                 👤
               </button>
-              {% if person.get('nintendo_time', 0) or 0 > 0 %}
+              {%
+                if enabled_features.nintendo and
+                ring_user.GetItem('enabled_features', 'nintendo') and
+                (person.get('nintendo_time', 0) or 0 > 0)
+              %}
                 <button class="btn ">
                   🎮<br /><span class="text-muted">
                     {{ person.get('nintendo_time', 0) }}

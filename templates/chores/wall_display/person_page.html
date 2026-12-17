@@ -179,7 +179,12 @@
         </section>
       {% endif %}
       {# nintendo stuff below #}
-      {% if device_name %}
+      {%
+        if
+        enabled_features.nintendo and
+        current_user.get_ring_user().GetItem('enabled_features', 'nintendo') and
+        device_name
+      %}
         {% set nintendo_time = person.get('nintendo_time', 0) | float %}
         {% set rooms_clean = namespace(value=true) %}
         {% for room_name in rooms_to_clean %}
@@ -371,7 +376,10 @@
         {% endif %}
         <hr />
       {% endif %}
-      <section class="card shadow-sm" aria-labelledby="person-color-heading">
+      <section
+        class="card shadow-sm mt-4"
+        aria-labelledby="person-color-heading"
+      >
         <div class="card-body p-4">
           <h2 class="h5 mb-3" id="person-color-heading">Person color</h2>
           <p
