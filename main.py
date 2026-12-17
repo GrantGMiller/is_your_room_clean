@@ -2,6 +2,7 @@ import datetime
 import json
 import os
 import random
+import secrets
 import sys
 import time
 from pathlib import Path
@@ -319,14 +320,33 @@ def get_sound():
 @app.route("/contact", methods=["GET", "POST"])
 def contact():
     if request.method == "GET":
-        return render_template("email/contact_us.html")
+        csrf_token = session.get("contact_csrf_token")
+        if not csrf_token:
+            csrf_token = secrets.token_urlsafe(32)
+            session["contact_csrf_token"] = csrf_token
+        return render_template("email/contact_us.html", csrf_token=csrf_token)
 
     elif request.method == "POST":
+        csrf_token = session.get("contact_csrf_token")
+        submitted_token = request.form.get("csrf_token", "")
+        if (
+            not isinstance(csrf_token, str)
+            or not submitted_token
+            or not secrets.compare_digest(
+                submitted_token.encode("utf-8"),
+                csrf_token.encode("utf-8"),
+            )
+        ):
+            abort(400, description="Invalid or missing CSRF token.")
+
         flash("Thank you. Your message has been sent to our support staff.", "success")
         message = json.dumps(
             request.form,
             indent=4,
         )
+        if not message:
+            return jsonify({"error": "No message provided"}), 400
+        
         print("message=", message)
         app.jobs.AddJob(
             func=SendEmail_SMTP,
