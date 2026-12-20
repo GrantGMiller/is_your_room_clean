@@ -87,7 +87,7 @@ def setup_api_endpoints(app):
 
     @app.route('/api/chores/redeem_game_time/<person_id>', methods=['POST'])
     def api_redeem_game_time(person_id):
-        amount_of_time_to_redeem = int(request.form.get('amount_of_time_to_redeem', 0))
+        amount_of_time_to_redeem = int(request.json.get('amount_of_time_to_redeem', 0))
         ring_user = get_user_from_api_request()
         if ring_user:
             person: Person = app.db.FindAll(Person, owner_id=ring_user['id'], id=int(person_id))
