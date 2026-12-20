@@ -8,9 +8,10 @@ from flask_dictabase import Dictabase
 
 from app_types import Application
 import config
+from feature_chores.models import Person
 from ring.user import RingUser, RingImage
 
-app = None
+app: Application
 
 
 def setup(a: Application):
@@ -54,6 +55,43 @@ def setup_api_endpoints(app):
         else:
             return 'no image found', 404
 
+    @app.route('/api/chores/persons', methods=['GET'])
+    def api_get_chores_persons():
+        ring_user = get_user_from_api_request()
+        if ring_user:
+            ret = []
+            for person in app.get_all_user_persons():
+                ret.append(person.ui_safe())
+            return jsonify(ret)
+        else:
+            return jsonify({'error': 'no user found'}), 404
+
+    @app.route('/api/chores/remaining_chores/<person_id>', methods=['GET'])
+    def api_get_remaining_chores(person_id):
+        ring_user = get_user_from_api_request()
+        if ring_user:
+            person:Person = app.get_person(person_id)
+            if person:
+                number_undone_chores = person.get_number_of_undone_chores()
+                return jsonify({'number_of_undone_chores': number_undone_chores, 'person_id': person_id})
+            else:
+                return jsonify({'error': 'no person found'}), 404
+        else:
+            return jsonify({'error': 'no user found'}), 404
+
+    @app.route('/api/chores/redeem_game_time/<person_id>', methods=['POST'])
+    def api_redeem_game_time(person_id):
+        amount_of_time_to_redeem = int(request.form.get('amount_of_time_to_redeem', 0))
+        ring_user = get_user_from_api_request()
+        if ring_user:
+            person: Person = app.get_person(person_id)
+            if person and person.get('nintendo_time', 0) > amount_of_time_to_redeem:
+                person['nintendo_time'] = person['nintendo_time'] - amount_of_time_to_redeem
+                return jsonify({'message': 'game time redeemed successfully', 'amount_of_time_redeemed': amount_of_time_to_redeem, 'person': person.ui_safe()})
+            else:
+                return jsonify({'error': 'no person found'}), 404
+        else:
+            return jsonify({'error': 'no user found'}), 404
 
 NUM_MASKED_CHARS = 5
 
@@ -90,20 +128,22 @@ def setup_ui_endpoints(app):
 
     @app.route('/delete_api_key', methods=['POST'])
     def api_delete_key():
-        ring_user: RingUser = flask_login.current_user
+        ring_user: RingUser = app.get_user()
         if ring_user:
             ring_user['api_key'] = None
         return redirect('/api')
 
 
 def get_user_from_api_request():
-    app.db = cast(Dictabase, app.db)
     if not request.headers.get('X-API-KEY', None):
         # if the key is empty, return none
         return None
 
-    ring_user: RingUser = app.db.FindOne(
+    user = app.db.FindOne(
         RingUser,
         api_key=request.headers.get('X-API-KEY')
     )
+    if not user:
+        return None
+    ring_user = user.get_ring_user()
     return ring_user

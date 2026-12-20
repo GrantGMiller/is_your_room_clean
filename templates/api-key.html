@@ -19,8 +19,8 @@
               <h1 class="h3 mb-3">API Key</h1>
 
               <p class="text-muted">
-                Your API key allows applications to access your Is Your Room
-                Clean account.
+                Your API key allows applications to access your {{ app_name }}
+                account.
               </p>
 
               {% if current_api_key_masked %}
@@ -64,8 +64,11 @@
                     onclick="generateApiKey()"
                   >
                     <span id="generateApiKeyText"
-                      >{% if current_api_key_masked %}Generate New API Key{% else %}Generate
-                      API Key{% endif %}</span
+                      >{% if current_api_key_masked %}
+                        Generate New API Key
+                      {% else %}
+                        Generate API Key
+                      {% endif %}</span
                     >
                     <span
                       id="generateApiKeySpinner"
@@ -97,99 +100,138 @@
                 Include your API key in the <code>X-API-KEY</code> header with
                 every request.
               </p>
-
-              <div class="accordion" id="apiExamples">
-                <div class="accordion-item">
-                  <h3 class="accordion-header" id="devicesExampleHeading">
-                    <button
-                      class="accordion-button"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#devicesExample"
-                      aria-expanded="true"
-                      aria-controls="devicesExample"
-                    >
-                      List devices
-                    </button>
-                  </h3>
-                  <div
-                    id="devicesExample"
-                    class="accordion-collapse collapse show"
-                    aria-labelledby="devicesExampleHeading"
-                    data-bs-parent="#apiExamples"
-                  >
-                    <div class="accordion-body">
-                      <p class="small text-muted">
-                        Returns the devices connected to your account.
-                      </p>
-                      <pre
-                        class="bg-dark text-light rounded p-3 small mb-0"
-                      ><code>curl "{{ base_url }}api/get_devices" \
+              <pre
+                class="bg-dark text-light rounded p-3 small mb-0"
+              ><code>curl "{{ base_url }}API_ENDPOINT" \
   -H "X-API-KEY: YOUR_API_KEY"</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if ring_user and ring_user.access_token is not none %}
+      <div class="container pb-5">
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+              <div class="card-body p-4 p-md-5">
+                <h2 class="h4 mb-2">Image API</h2>
+                <p class="text-muted mb-4">
+                  Retrieve a camera snapshot or an AI-generated summary.
+                </p>
+                <div class="accordion" id="imageApiExamples">
+                  <div class="accordion-item">
+                    <h3 class="accordion-header" id="devicesExampleHeading">
+                      <button
+                        class="accordion-button"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#devicesExample"
+                        aria-expanded="true"
+                        aria-controls="devicesExample"
+                      >
+                        List devices
+                      </button>
+                    </h3>
+                    <div
+                      id="devicesExample"
+                      class="accordion-collapse collapse show"
+                      aria-labelledby="devicesExampleHeading"
+                      data-bs-parent="#imageApiExamples"
+                    >
+                      <div class="accordion-body">
+                        <p class="small text-muted">
+                          Returns the devices connected to your account.
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>curl "{{ base_url }}api/get_devices" \
+  -H "X-API-KEY: YOUR_API_KEY"</code></pre>
+                        <p class="small text-muted mt-3 mb-2">
+                          Example JSON response:
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>[
+  {
+    "type": "devices",
+    "id": "DEVICE_ID",
+    "attributes": {
+      "name": "Front Door",
+      "kind": "doorbell"
+    }
+  }
+]</code></pre>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="accordion-item">
-                  <h3 class="accordion-header" id="snapshotExampleHeading">
-                    <button
-                      class="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#snapshotExample"
-                      aria-expanded="false"
-                      aria-controls="snapshotExample"
+                  <div class="accordion-item">
+                    <h3 class="accordion-header" id="snapshotExampleHeading">
+                      <button
+                        class="accordion-button collapsed"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#snapshotExample"
+                        aria-expanded="false"
+                        aria-controls="snapshotExample"
+                      >
+                        Get a snapshot
+                      </button>
+                    </h3>
+                    <div
+                      id="snapshotExample"
+                      class="accordion-collapse collapse"
+                      aria-labelledby="snapshotExampleHeading"
+                      data-bs-parent="#imageApiExamples"
                     >
-                      Get a snapshot
-                    </button>
-                  </h3>
-                  <div
-                    id="snapshotExample"
-                    class="accordion-collapse collapse"
-                    aria-labelledby="snapshotExampleHeading"
-                    data-bs-parent="#apiExamples"
-                  >
-                    <div class="accordion-body">
-                      <p class="small text-muted">
-                        Replace <code>DEVICE_ID</code> with an ID from the
-                        devices response.
-                      </p>
-                      <pre
-                        class="bg-dark text-light rounded p-3 small mb-0"
-                      ><code>curl "{{ base_url }}api/get_snapshot/DEVICE_ID" \
+                      <div class="accordion-body">
+                        <p class="small text-muted">
+                          Replace <code>DEVICE_ID</code> with an ID from the
+                          devices response.
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>curl "{{ base_url }}api/get_snapshot/DEVICE_ID" \
   -H "X-API-KEY: YOUR_API_KEY" \
   --output snapshot.jpg</code></pre>
+                        <p class="small text-muted mt-3 mb-0">
+                          Successful responses contain JPEG image data, not
+                          JSON; the command saves it as
+                          <code>snapshot.jpg</code>.
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="accordion-item">
-                  <h3 class="accordion-header" id="summaryExampleHeading">
-                    <button
-                      class="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#summaryExample"
-                      aria-expanded="false"
-                      aria-controls="summaryExample"
+                  <div class="accordion-item">
+                    <h3 class="accordion-header" id="summaryExampleHeading">
+                      <button
+                        class="accordion-button collapsed"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#summaryExample"
+                        aria-expanded="false"
+                        aria-controls="summaryExample"
+                      >
+                        Get a summary
+                      </button>
+                    </h3>
+                    <div
+                      id="summaryExample"
+                      class="accordion-collapse collapse"
+                      aria-labelledby="summaryExampleHeading"
+                      data-bs-parent="#imageApiExamples"
                     >
-                      Get a summary
-                    </button>
-                  </h3>
-                  <div
-                    id="summaryExample"
-                    class="accordion-collapse collapse"
-                    aria-labelledby="summaryExampleHeading"
-                    data-bs-parent="#apiExamples"
-                  >
-                    <div class="accordion-body">
-                      <p class="small text-muted">
-                        Replace <code>DEVICE_ID</code> with an ID from the
-                        devices response.
-                      </p>
-                      <pre
-                        class="bg-dark text-light rounded p-3 small mb-0"
-                      ><code>import requests
+                      <div class="accordion-body">
+                        <p class="small text-muted">
+                          Replace <code>DEVICE_ID</code> with an ID from the
+                          devices response.
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>import requests
 
 response = requests.get(
     "{{ base_url }}api/get_summary/DEVICE_ID",
@@ -197,6 +239,24 @@ response = requests.get(
 )
 response.raise_for_status()
 summary = response.json()</code></pre>
+                        <p class="small text-muted mt-3 mb-2">
+                          Example JSON response:
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>{
+  "id": 456,
+  "account_id": "ACCOUNT_ID",
+  "device_id": "DEVICE_ID",
+  "image_path": "/path/to/snapshot.jpg",
+  "cleanliness": 82,
+  "summary": "The room looks mostly tidy.",
+  "scoring_in_progress": false,
+  "timestamp_epoch_ms": 1734567890000,
+  "isError": false,
+  "error": ""
+}</code></pre>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -205,7 +265,183 @@ summary = response.json()</code></pre>
           </div>
         </div>
       </div>
-    </div>
+    {% endif %}
+
+    {% if enabled_features.chores and ring_user and ring_user.GetItem('enabled_features', 'chores') %}
+      <div class="container pb-5">
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+              <div class="card-body p-4 p-md-5">
+                <h2 class="h4 mb-2">Chores API</h2>
+                <p class="text-muted mb-4">
+                  Use these endpoints to retrieve people and their remaining
+                  chores.
+                </p>
+                <div class="accordion" id="choresApiExamples">
+                  <div class="accordion-item">
+                    <h3
+                      class="accordion-header"
+                      id="choresPersonsExampleHeading"
+                    >
+                      <button
+                        class="accordion-button"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#choresPersonsExample"
+                        aria-expanded="true"
+                        aria-controls="choresPersonsExample"
+                      >
+                        List All Chore Persons
+                      </button>
+                    </h3>
+                    <div
+                      id="choresPersonsExample"
+                      class="accordion-collapse collapse show"
+                      aria-labelledby="choresPersonsExampleHeading"
+                      data-bs-parent="#choresApiExamples"
+                    >
+                      <div class="accordion-body">
+                        <p class="small text-muted">
+                          Returns the people in your account who can be assigned
+                          chores.
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>curl "{{ base_url }}api/chores/persons" \
+  -H "X-API-KEY: YOUR_API_KEY"</code></pre>
+                        <p class="small text-muted mt-3 mb-2">
+                          Example JSON response:
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>[
+  {
+    "id": 123,
+    "name": "Jimothy",
+    "color": "primary",
+    "owner_id": 1,
+    "nintendo_device_name": null,
+    "nintendo_time": 15,
+    "money": 0,
+    "sticker_credits": 0,
+    "num_of_completed_chores": 4,
+    "stickers": []
+  }
+]</code></pre>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="accordion-item">
+                    <h3
+                      class="accordion-header"
+                      id="remainingChoresExampleHeading"
+                    >
+                      <button
+                        class="accordion-button collapsed"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#remainingChoresExample"
+                        aria-expanded="false"
+                        aria-controls="remainingChoresExample"
+                      >
+                        Get a person's remaining chores
+                      </button>
+                    </h3>
+                    <div
+                      id="remainingChoresExample"
+                      class="accordion-collapse collapse"
+                      aria-labelledby="remainingChoresExampleHeading"
+                      data-bs-parent="#choresApiExamples"
+                    >
+                      <div class="accordion-body">
+                        <p class="small text-muted">
+                          Replace <code>PERSON_ID</code> with a person's ID from
+                          the persons response. The response includes the number
+                          of chores they have left to complete.
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>curl "{{ base_url }}api/chores/remaining_chores/PERSON_ID" \
+  -H "X-API-KEY: YOUR_API_KEY"</code></pre>
+                        <p class="small text-muted mt-3 mb-2">
+                          Example JSON response:
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>{
+  "number_of_undone_chores": 2,
+  "person_id": "123"
+}</code></pre>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="accordion-item">
+                    <h3
+                      class="accordion-header"
+                      id="redeemGameTimeExampleHeading"
+                    >
+                      <button
+                        class="accordion-button collapsed"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#redeemGameTimeExample"
+                        aria-expanded="false"
+                        aria-controls="redeemGameTimeExample"
+                      >
+                        Redeem a person's game time
+                      </button>
+                    </h3>
+                    <div
+                      id="redeemGameTimeExample"
+                      class="accordion-collapse collapse"
+                      aria-labelledby="redeemGameTimeExampleHeading"
+                      data-bs-parent="#choresApiExamples"
+                    >
+                      <div class="accordion-body">
+                        <p class="small text-muted">
+                          Replace <code>PERSON_ID</code> with the person's ID
+                          and set <code>amount_of_time_to_redeem</code> to the
+                          number of minutes to redeem.
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>curl -X POST "{{ base_url }}api/chores/redeem_game_time/PERSON_ID" \
+  -H "X-API-KEY: YOUR_API_KEY" \
+  -d "amount_of_time_to_redeem=5"</code></pre>
+                        <p class="small text-muted mt-3 mb-2">
+                          Example JSON response:
+                        </p>
+                        <pre
+                          class="bg-dark text-light rounded p-3 small mb-0"
+                        ><code>{
+  "message": "game time redeemed successfully",
+  "amount_of_time_redeemed": 5,
+  "person": {
+    "id": 123,
+    "name": "Poluticorn",
+    "color": "primary",
+    "owner_id": 1,
+    "nintendo_device_name": null,
+    "nintendo_time": 10,
+    "money": 0,
+    "sticker_credits": 0,
+    "num_of_completed_chores": 4,
+    "stickers": []
+  }
+}</code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
 
     <div
       class="modal fade"
