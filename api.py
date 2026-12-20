@@ -91,7 +91,7 @@ def setup_api_endpoints(app):
         ring_user = get_user_from_api_request()
         if ring_user:
             person: Person = app.db.FindOne(Person, owner_id=ring_user['id'], id=int(person_id))
-            if person and person.get('nintendo_time', 0) > amount_of_time_to_redeem:
+            if person and person.get('nintendo_time', 0) >= amount_of_time_to_redeem:
                 person['nintendo_time'] = person['nintendo_time'] - amount_of_time_to_redeem
                 return jsonify({'message': 'game time redeemed successfully', 'amount_of_time_redeemed': amount_of_time_to_redeem, 'person': person.ui_safe()})
             else:
