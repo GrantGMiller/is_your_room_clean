@@ -114,6 +114,8 @@
                   type="button"
                   class="btn btn-outline-danger w-100 mt-2"
                   data-remove-all-time
+                  data-bs-toggle="modal"
+                  data-bs-target="#transferTimeModal"
                   hidden
                 >
                   Remove all time
@@ -280,8 +282,64 @@
       </div>
     </div>
 
+    <div
+      class="modal fade"
+      id="transferTimeModal"
+      tabindex="-1"
+      aria-labelledby="transferTimeModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <form id="transfer-time-form">
+            <div class="modal-header">
+              <h2 class="modal-title h5" id="transferTimeModalLabel">
+                Transfer remaining time
+              </h2>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body">
+              <label for="transfer-time-person" class="form-label">
+                Select a Person to add the time to
+              </label>
+              <select id="transfer-time-person" class="form-select" required>
+                <option value="" selected disabled>Choose a Person</option>
+                {% for person in persons %}
+                  <option value="{{ person['id'] }}">{{ person['name'] }}</option>
+                {% endfor %}
+              </select>
+              <p
+                id="transfer-time-error"
+                class="text-danger mt-3 mb-0"
+                role="alert"
+                hidden
+              ></p>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                data-bs-dismiss="modal"
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn btn-danger" id="transfer-time-submit">
+                Transfer time
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
     <script>
       let addTimeDeviceCard;
+      let transferTimeDeviceCard;
 
       const rewardSettings = document.getElementById("chore-reward-settings");
       const rewardStatus = document.getElementById("nintendo-rewards-status");
@@ -541,42 +599,60 @@
       document
         .querySelectorAll("[data-remove-all-time]")
         .forEach(function (button) {
-          button.addEventListener("click", async function () {
+          button.addEventListener("click", function () {
             const card = button.closest(".nintendo-device-card");
-            const deviceName = card.dataset.deviceName;
-            const status = card.querySelector(".device-action-status");
-            button.disabled = true;
-            status.hidden = true;
-
-            try {
-              const response = await fetch(
-                `/nintendo/set_time/${encodeURIComponent(deviceName)}/0`,
-                { method: "POST" },
-              );
-              if (!response.ok) {
-                throw new Error(
-                  `Failed to remove remaining time: ${response.status}`,
-                );
-              }
-
-              await updateDevicePlaytime(card);
-              status.textContent = "All remaining time removed.";
-              status.classList.remove("text-danger");
-              status.classList.add("text-success");
-            } catch (error) {
-              console.error(
-                "Failed to remove remaining Nintendo device time",
-                error,
-              );
-              status.textContent =
-                "Unable to remove remaining time. Please try again.";
-              status.classList.remove("text-success");
-              status.classList.add("text-danger");
-            } finally {
-              status.hidden = false;
-              button.disabled = false;
-            }
+            transferTimeDeviceCard = card;
+            card.querySelector(".device-action-status").hidden = true;
+            document.getElementById("transfer-time-error").hidden = true;
+            document.getElementById("transfer-time-person").value = "";
           });
+        });
+
+      document
+        .getElementById("transfer-time-form")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const personSelect = document.getElementById("transfer-time-person");
+          const error = document.getElementById("transfer-time-error");
+          const submit = document.getElementById("transfer-time-submit");
+          const card = transferTimeDeviceCard;
+          const deviceName = card.dataset.deviceName;
+          const status = card.querySelector(".device-action-status");
+          submit.disabled = true;
+          error.hidden = true;
+
+          try {
+            const response = await fetch(
+              `/nintendo/transfer_remaining_time/${encodeURIComponent(deviceName)}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ person_id: Number(personSelect.value) }),
+              },
+            );
+            const result = await response.json();
+            if (!response.ok) {
+              throw new Error(result.error || `Request failed: ${response.status}`);
+            }
+
+            await updateDevicePlaytime(card);
+            status.textContent =
+              `Transferred ${result.minutes_transferred} minutes to ${result.person_name}.`;
+            status.classList.remove("text-danger");
+            status.classList.add("text-success");
+            status.hidden = false;
+            bootstrap.Modal.getOrCreateInstance(
+              document.getElementById("transferTimeModal"),
+            ).hide();
+          } catch (transferError) {
+            console.error("Failed to transfer remaining Nintendo time", transferError);
+            error.textContent =
+              transferError.message || "Unable to transfer time. Please try again.";
+            error.hidden = false;
+          } finally {
+            submit.disabled = false;
+          }
         });
 
       const addTimeModal = document.getElementById("addTimeModal");

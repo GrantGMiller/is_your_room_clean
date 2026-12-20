@@ -5,6 +5,7 @@ from ring.helpers import get_user
 from ns_parental_controls import ParentalControl
 from flask_dictabase import Dictabase
 from app_types import Application
+from feature_chores.models import Person
 from .rewards import setup as setup_rewards
 from .room_clean_settings import setup as setup_room_clean_settings
 
@@ -34,6 +35,7 @@ def setup(a: Application):
         return render_template(
             'nintendo/authorized.html', 
             device_names=device_names,
+            persons=app.get_all_user_persons(),
             nintendo_rewards=user.Get('nintendo_rewards', {}) or {}
         )
     
@@ -115,6 +117,38 @@ def setup(a: Application):
         ns = get_ns_manager(user['id'])
         ns.set_playtime_minutes_for_today(device_name, minutes)
         return jsonify({'status': 'success'})
+
+    @app.route('/nintendo/transfer_remaining_time/<device_name>', methods=['POST'])
+    def transfer_remaining_time(device_name):
+        user = app.get_current_user()
+        if not user:
+            return "User not authenticated", 401
+
+        payload = request.get_json(silent=True)
+        person_id = payload.get('person_id') if isinstance(payload, dict) else None
+        if isinstance(person_id, bool) or not isinstance(person_id, int):
+            return jsonify({'error': 'A valid person is required'}), 400
+
+        person = app.db.FindOne(Person, id=person_id, owner_id=user['id'])
+        if not person:
+            return jsonify({'error': 'Person not found'}), 404
+
+        ns = get_ns_manager(user['id'])
+        allowed_minutes = ns.get_allowed_playtime_today(device_name)
+        played_minutes = ns.get_today_playtime_minutes(device_name)
+        remaining_minutes = max(0, allowed_minutes - played_minutes)
+        if remaining_minutes <= 0:
+            return jsonify({'error': 'No remaining time to transfer'}), 400
+
+        ns.set_playtime_minutes_for_today(device_name, 0)
+        person['nintendo_time'] = (
+            person.get('nintendo_time', 0) or 0
+        ) + remaining_minutes
+
+        return jsonify({
+            'minutes_transferred': remaining_minutes,
+            'person_name': person['name'],
+        })
 
 def save_state(**kwargs):
     print('save_state kwargs:', kwargs)
