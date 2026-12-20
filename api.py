@@ -58,10 +58,16 @@ def setup_api_endpoints(app):
     @app.route('/api/chores/persons', methods=['GET'])
     def api_get_chores_persons():
         ring_user = get_user_from_api_request()
+        print('61 ring_user=', ring_user)
         if ring_user:
             ret = []
-            for person in app.get_all_user_persons():
+            persons = app.db.FindAll(Person, owner_id=ring_user['id'])
+
+            for person in persons:
+                print('65 person=', person)
                 ret.append(person.ui_safe())
+
+            print('66 persons=', ret)
             return jsonify(ret)
         else:
             return jsonify({'error': 'no user found'}), 404
@@ -70,7 +76,7 @@ def setup_api_endpoints(app):
     def api_get_remaining_chores(person_id):
         ring_user = get_user_from_api_request()
         if ring_user:
-            person:Person = app.get_person(person_id)
+            person:Person = app.db.FindAll(Person, owner_id=ring_user['id'], id=int(person_id))
             if person:
                 number_undone_chores = person.get_number_of_undone_chores()
                 return jsonify({'number_of_undone_chores': number_undone_chores, 'person_id': person_id})

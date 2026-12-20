@@ -839,12 +839,14 @@ app.get_user = get_user
 
 
 def get_all_user_persons() -> List[Person]:
+    print('get_all_user_persons()')
     with app.app_context():
         user = get_current_user()
         if not user:
             return []
         if user:
             user = user.get_ring_user()
+        print('849 user=', user)
         persons = app.db.FindAll(Person, owner_id=user['id'])
         return list(persons)
 
