@@ -107,6 +107,7 @@
   function snapshotFailed(image) {
     const deviceId = image.id.replace("snapshot-", "");
     const summaryEl = document.getElementById("summary-" + deviceId);
+    setAnalysisState(deviceId, false);
     summaryEl.hidden = false;
     summaryEl.replaceChildren(document.createTextNode("No Events Found — "));
 
@@ -118,12 +119,30 @@
     retrySnapshot(image);
   }
 
+  function setAnalysisState(deviceId, isAnalyzing) {
+    const image = document.getElementById("snapshot-" + deviceId);
+    const frame = image.closest(".snapshot-frame");
+    frame.classList.toggle("is-analyzing", isAnalyzing);
+    frame.setAttribute("aria-busy", String(isAnalyzing));
+  }
+
+  function setAnalyzingSummary(deviceId) {
+    const summaryEl = document.getElementById("summary-" + deviceId);
+    summaryEl.hidden = false;
+    summaryEl.replaceChildren();
+
+    const spinner = document.createElement("span");
+    spinner.className = "spinner-border spinner-border-sm";
+    spinner.setAttribute("role", "status");
+    spinner.setAttribute("aria-hidden", "true");
+    summaryEl.append(spinner, document.createTextNode(" Analyzing room..."));
+  }
+
   function imageLoaded(deviceId) {
     document.getElementById("flash-messages")?.replaceChildren();
 
-    const summaryEl = document.getElementById("summary-" + deviceId);
-    summaryEl.hidden = false;
-    summaryEl.textContent = "Analyzing room...";
+    setAnalysisState(deviceId, true);
+    setAnalyzingSummary(deviceId);
     fetchSummary(deviceId);
   }
 
@@ -144,6 +163,7 @@
         return data;
       })
       .then(function (data) {
+        setAnalysisState(deviceId, false);
         summaryEl.textContent = data.summary;
 
         const timestampEl = document.getElementById("timestamp-" + deviceId);
@@ -166,7 +186,7 @@
       .catch(function (err) {
         console.error("Failed to load summary for device", deviceId, err);
 
-        summaryEl.textContent = "Analyzing room...";
+        setAnalyzingSummary(deviceId);
 
         // Try again in 10 seconds
 
