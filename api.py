@@ -6,8 +6,8 @@ import flask_login
 from flask import request, jsonify, send_file, flash, redirect, render_template
 from flask_dictabase import Dictabase
 
-from app_types import Application
 import config
+from app_types import Application
 from feature_chores.models import Person
 from ring.user import RingUser, RingImage
 
@@ -76,7 +76,7 @@ def setup_api_endpoints(app):
     def api_get_remaining_chores(person_id):
         ring_user = get_user_from_api_request()
         if ring_user:
-            person:Person = app.db.FindOne(Person, owner_id=ring_user['id'], id=int(person_id))
+            person: Person = app.db.FindOne(Person, owner_id=ring_user['id'], id=int(person_id))
             if person:
                 number_undone_chores = person.get_number_of_undone_chores()
                 return jsonify({'number_of_undone_chores': number_undone_chores, 'person_id': person_id})
@@ -91,13 +91,18 @@ def setup_api_endpoints(app):
         ring_user = get_user_from_api_request()
         if ring_user:
             person: Person = app.db.FindOne(Person, owner_id=ring_user['id'], id=int(person_id))
-            if person and person.get('nintendo_time', 0) >= amount_of_time_to_redeem:
-                person['nintendo_time'] = person['nintendo_time'] - amount_of_time_to_redeem
-                return jsonify({'message': 'game time redeemed successfully', 'amount_of_time_redeemed': amount_of_time_to_redeem, 'person': person.ui_safe()})
+            if person:
+                if person.get('nintendo_time', 0) >= amount_of_time_to_redeem:
+                    person['nintendo_time'] = person['nintendo_time'] - amount_of_time_to_redeem
+                    return jsonify({'message': 'game time redeemed successfully',
+                                    'amount_of_time_redeemed': amount_of_time_to_redeem, 'person': person.ui_safe()})
+                else:
+                    return jsonify({'message': 'not enough time to redeem'}), 403
             else:
                 return jsonify({'error': 'no person found'}), 404
         else:
             return jsonify({'error': 'no user found'}), 404
+
 
 NUM_MASKED_CHARS = 5
 
