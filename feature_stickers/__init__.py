@@ -61,9 +61,6 @@ def update_archive_sticker_job():
         if job:
             job.Delete()
         startDT = datetime.datetime.now(pytz.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-        startDT -= datetime.timedelta(days=7)
-        if startDT < datetime.datetime.now(pytz.utc):
-            startDT += datetime.timedelta(days=7)
 
         for _ in range(7):
             if startDT.weekday() == 6:  # job should run on Sunday
@@ -78,6 +75,7 @@ def update_archive_sticker_job():
             errorCallback=slack.send_slack_error
         )
         print('new_job=', new_job)
+        send_slack_message('now utc=', datetime.datetime.now(pytz.utc))
         send_slack_message('new archive job=', new_job)
 
 import random
