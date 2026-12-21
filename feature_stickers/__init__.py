@@ -61,6 +61,10 @@ def update_archive_sticker_job():
         if job:
             job.Delete()
         startDT = datetime.datetime.now(pytz.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        startDT -= datetime.timedelta(days=7)
+        if startDT < datetime.datetime.now(pytz.utc):
+            startDT += datetime.timedelta(days=7)
+
         for _ in range(7):
             if startDT.weekday() == 6:  # job should run on Sunday
                 break
