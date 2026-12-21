@@ -7,6 +7,7 @@ from flask import jsonify, request
 import slack
 from app_types import Application
 from feature_chores import Person
+from slack import send_slack_message
 
 
 def setup(a: Application):
@@ -73,7 +74,7 @@ def update_archive_sticker_job():
             errorCallback=slack.send_slack_error
         )
         print('new_job=', new_job)
-
+        send_slack_message('new archive job=', new_job)
 
 import random
 

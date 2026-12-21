@@ -110,7 +110,7 @@ def setup(a: Application):
         if not person:
             return jsonify({'error': 'Person not found', 'category': 'danger'}), 404
 
-        if minutes > person.get('nintendo_time', 0):
+        if minutes > (person.get('nintendo_time', 0) or 0):
             return jsonify({'error': 'Not enough Nintendo time available', 'category': 'danger'}), 404
 
         pd = get_parent_dashboard()
