@@ -60,7 +60,7 @@ def update_archive_sticker_job():
         job = app.jobs.Find(name=job_name)
         if job:
             job.Delete()
-        startDT = datetime.datetime.now(pytz.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        startDT = datetime.datetime.now(pytz.utc).replace(hour=5, minute=0, second=0, microsecond=0)
 
         for _ in range(7):
             if startDT.weekday() == 6:  # job should run on Sunday
