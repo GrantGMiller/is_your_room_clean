@@ -701,7 +701,12 @@ def page_not_found(e):
         request.path,
         test_email_route_registered,
     )
-    if not 'installHook' in request.path:
+    IGNORE = [
+        'installHook',
+        '.ico'
+    ]
+
+    if not any(i in request.path for i in IGNORE):
         flash('Page not found: ' + request.path, 'danger')
 
     user = app.get_current_user()

@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "1052d1068577ebb6676869498b8e20ce9f7a037730569e782815f6b3aecb2d30"
+            "sha256": "5a3599aa7e3dd6b932d6f1c7eebb73f96b95dc982f97158147d48653fafc4a9f"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -26,10 +26,10 @@
         },
         "amazon-parent-dashboard": {
             "hashes": [
-                "sha256:8ec1e552f06fee7926ebdc2be4073ee755b29072b28c68f5d69b55da48e5c0d3"
+                "sha256:8562f60fa692962aa4e18cd53ff6071bc37fba575911f258626d1efb2515461c"
             ],
             "index": "pypi",
-            "version": "==2.0.4"
+            "version": "==2.0.5"
         },
         "anyio": {
             "hashes": [
