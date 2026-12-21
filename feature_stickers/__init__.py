@@ -74,7 +74,7 @@ def update_archive_sticker_job():
             days=7,
             func=archive_all_stickers,
             errorCallback=slack.send_slack_error,
-            success_callback=send_slack_message,
+            successCallback=send_slack_message,
         )
         print('new_job=', new_job)
         send_slack_message('now utc=', datetime.datetime.now(pytz.utc))
