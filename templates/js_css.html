@@ -28,22 +28,21 @@
         }
       }
 
-      return originalFetch(input, { ...options, signal: controller.signal }).finally(
-        () => {
-          pendingFetches.delete(controller);
-          requestSignal?.removeEventListener("abort", abortFromRequest);
-        },
-      );
+      return originalFetch(input, {
+        ...options,
+        signal: controller.signal,
+      }).finally(() => {
+        pendingFetches.delete(controller);
+        requestSignal?.removeEventListener("abort", abortFromRequest);
+      });
     };
 
     const originalXhrSend = XMLHttpRequest.prototype.send;
     XMLHttpRequest.prototype.send = function (...args) {
       pendingRequests.add(this);
-      this.addEventListener(
-        "loadend",
-        () => pendingRequests.delete(this),
-        { once: true },
-      );
+      this.addEventListener("loadend", () => pendingRequests.delete(this), {
+        once: true,
+      });
       return originalXhrSend.apply(this, args);
     };
 
@@ -91,4 +90,20 @@
   href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lumen/bootstrap.min.css"
   rel="stylesheet"
 />
+{# <link
+  href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/materia/bootstrap.min.css"
+  rel="stylesheet"
+/> #}
+{# <link
+  href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/sandstone/bootstrap.min.css"
+  rel="stylesheet"
+/> #}
+{# <link
+  href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/yeti/bootstrap.min.css"
+  rel="stylesheet"
+/> #}
+{# <link
+  href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/zephyr/bootstrap.min.css"
+  rel="stylesheet"
+/> #}
 <link rel="icon" href="/static/favicon.ico" type="image/x-icon" />

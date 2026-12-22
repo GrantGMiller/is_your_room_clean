@@ -128,6 +128,11 @@
       <div class="container-fluid px-3 px-lg-4">
         <a class="navbar-brand" href="/">{{ app_name }}</a>
         <div class="navbar-nav ms-auto">
+          <time
+            class="navbar-text me-3 fs-5 text-white text-nowrap"
+            id="wall-display-date-time"
+            aria-label="Current date and time"
+          ></time>
           {% if current_user and not current_user.get('access_token') %}
             <span class="navbar-text me-3 small text-white">
               You are welcome to use this app for free. If you would like to
@@ -216,7 +221,9 @@
                   aria-label="Open {{ person.name }}'s wall display"
                   onclick="window.location = '/wall_display/person/{{ person['id'] }}'"
                 >
-                  <span class="person-avatar bg-{{ person_color }} text-white">
+                  <span
+                    class="person-avatar bg-{{ person_color or 'primary' }} text-white"
+                  >
                     {{ person.name[:1] }}
                   </span>
                 </button>
@@ -459,6 +466,23 @@
 
     <script src="/static/confetti.js"></script>
     <script>
+      const wallDisplayClock = document.getElementById(
+        "wall-display-date-time",
+      );
+      const wallDisplayDateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+
+      function updateWallDisplayClock() {
+        const now = new Date();
+        wallDisplayClock.dateTime = now.toISOString();
+        wallDisplayClock.textContent = wallDisplayDateTimeFormatter.format(now);
+      }
+
+      updateWallDisplayClock();
+      window.setInterval(updateWallDisplayClock, 1000);
+
       const stickerPickerModalElement =
         document.getElementById("stickerPickerModal");
       const stickerPickerModal = new bootstrap.Modal(stickerPickerModalElement);
