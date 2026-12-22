@@ -38,16 +38,21 @@ def setup(a: Application):
         if not pd:
             return render_template(
                 "amazon/no_auth.html",
-
             )
 
-        return render_template(
-            'amazon/assign_devices.html',
-            parent_dashboard=pd,
-            persons=list(app.get_all_user_persons()),
-            assigned_devices=user.GetItem('amazon', 'assigned_devices', {}) or {},
-            user=user,
-        )
+        try:
+            return render_template(
+                'amazon/assign_devices.html',
+                parent_dashboard=pd,
+                persons=list(app.get_all_user_persons()),
+                assigned_devices=user.GetItem('amazon', 'assigned_devices', {}) or {},
+                user=user,
+            )
+        except Exception as e:
+            flash('error 52: ' + str(e), 'danger')
+            return render_template(
+                "amazon/no_auth.html",
+            )
 
     @app.route('/amazon/assign', methods=['POST'])
     def amazon_assign_device():
