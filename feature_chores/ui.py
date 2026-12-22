@@ -673,8 +673,7 @@ def setup(a: Application):
 
         return redirect('/wall_display')
 
-    @app.route('/wall_display', methods=['GET'])
-    def chores_wall_display():
+    def render_chores_wall_display(template_name):
         wall_user = get_current_wall_user()
         print('get_current_wall_user=', wall_user)
         if not wall_user:
@@ -685,12 +684,19 @@ def setup(a: Application):
         ring_user = wall_user.get_ring_user()
         session.pop('person_id', None)
         return render_template(
-            'chores/wall_display.html',
+            template_name,
             ring_user=ring_user,
             persons=helpers.get_persons(ring_user),
             chores=helpers.get_chores(ring_user),
-
         )
+
+    @app.route('/wall_display', methods=['GET'])
+    def chores_wall_display():
+        return render_chores_wall_display('chores/wall_display/wall_display.html')
+
+    @app.route('/wall_display/v2', methods=['GET'])
+    def chores_wall_display_v2():
+        return render_chores_wall_display('chores/wall_display/wall_display_v2.html')
 
     @app.route('/chores/clear_completed')
     def chores_clear_completed():

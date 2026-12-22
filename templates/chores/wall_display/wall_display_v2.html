@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chores | {{ app_name }}</title>
+    {% include "js_css.html" %}
+    <style>
+      body {
+        min-height: 100vh;
+      }
+
+      .chores-board {
+        display: flex;
+        align-items: start;
+        gap: 1rem;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding-bottom: 0.75rem;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        scroll-snap-type: x proximity;
+      }
+
+      .chores-board::-webkit-scrollbar {
+        display: none;
+      }
+
+      .person-column {
+        flex: 0 0 min(21rem, calc(100vw - 3rem));
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 1rem;
+        background-color: rgba(var(--person-color), 0.1);
+        scroll-snap-align: start;
+      }
+
+      .person-heading {
+        background-color: rgba(var(--person-color), 0.2);
+        padding: 1rem;
+      }
+
+      .person-avatar {
+        display: inline-grid;
+        width: 2.5rem;
+        height: 2.5rem;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 1.1rem;
+      }
+
+      .controller-icon {
+        font-size: 40px;
+        line-height: 1;
+        vertical-align: middle;
+      }
+
+      .person-stickers {
+        font-size: 40px;
+        line-height: 1;
+      }
+
+      .person-sticker-section {
+        margin-top: 0.75rem;
+        border-top: 1px solid rgba(var(--person-color), 0.3);
+        padding-top: 0.75rem;
+      }
+
+      .person-sticker-label {
+        margin-bottom: 0.25rem;
+        color: var(--bs-secondary-color);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .person-chores {
+        display: grid;
+        gap: 0.65rem;
+        padding: 0.75rem;
+      }
+
+      .chore-list-item {
+        min-height: 4.25rem;
+        border: 1px solid rgba(var(--person-color), 0.3);
+        border-radius: 0.85rem;
+        background-color: rgba(var(--person-color), 0.16);
+        padding: 0.75rem;
+      }
+
+      .chore-list-item.is-completed {
+        background-color: rgba(var(--person-color), 0.25);
+        border-color: rgba(var(--person-color), 0.4);
+      }
+
+      .chore-action {
+        flex: 0 0 auto;
+      }
+    </style>
+  </head>
+
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg bg-primary navbar-dark sticky-top">
+      <div class="container-fluid px-3 px-lg-4">
+        <a class="navbar-brand" href="/">{{ app_name }}</a>
+        <div class="navbar-nav ms-auto">
+          {% if current_user and not current_user.get('access_token') %}
+            <span class="navbar-text me-3 small text-white">
+              You are welcome to use this app for free. If you would like to
+              help cover the cost of running it, please support it using this
+              button.
+            </span>
+            <script
+              type="text/javascript"
+              src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js"
+              data-name="bmc-button"
+              data-slug="grantmiller"
+              data-color="#FFDD00"
+              data-emoji="☕"
+              data-font="Cookie"
+              data-text="Buy me a coffee"
+              data-outline-color="#000000"
+              data-font-color="#000000"
+              data-coffee-color="#ffffff"
+            ></script>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    {% include "flash_messages.html" %}
+
+    <main class="container-fluid px-3 px-lg-4 py-4">
+      <div
+        class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4"
+      >
+        <div>
+          <h1 class="h2 mb-1">Chores</h1>
+          <p class="text-muted mb-0">Choose a chore to mark it done.</p>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" href="/wall_display">
+          Classic view
+        </a>
+      </div>
+
+      <div class="chores-board" id="person-chores">
+        {% for person in persons %}
+          {% set undone_count = namespace(value=0) %}
+          {% for chore in chores %}
+            {% if person['id'] in chore.get_assigned_to_ids() and person['id'] not in chore.Get('completed_by', []) %}
+              {% set undone_count.value = undone_count.value + 1 %}
+            {% endif %}
+          {% endfor %}
+          {% set person_color = person.get('color', 'primary') %}
+
+          <section
+            class="person-column border-{{ person_color }}"
+            style="--person-color: var(--bs-{{ person_color }}-rgb)"
+            data-person-id="{{ person['id'] }}"
+            aria-labelledby="person-heading-{{ person['id'] }}"
+          >
+            <header
+              class="person-heading"
+              id="person-heading-{{ person['id'] }}"
+            >
+              <div class="d-flex align-items-center gap-2">
+                <button
+                  class="btn btn-link text-body p-0 text-decoration-none"
+                  type="button"
+                  aria-label="Open {{ person.name }}'s wall display"
+                  onclick="window.location = '/wall_display/person/{{ person['id'] }}'"
+                >
+                  <span class="person-avatar bg-{{ person_color }} text-white">
+                    {{ person.name[:1] }}
+                  </span>
+                </button>
+                <div class="min-w-0 flex-grow-1">
+                  <h2 class="h5 mb-1 text-truncate">{{ person.name }}</h2>
+                  {% if undone_count.value == 0 %}
+                    <span
+                      class="badge text-bg-success undone-count-badge"
+                      data-undone-count="0"
+                      >ALL DONE</span
+                    >
+                  {% else %}
+                    <span
+                      class="badge text-bg-secondary undone-count-badge"
+                      data-undone-count="{{ undone_count.value }}"
+                      >{{ undone_count.value }} undone</span
+                    >
+                  {% endif %}
+                </div>
+                {% if enabled_features.nintendo and ring_user.GetItem('enabled_features', 'nintendo') and (person.get('nintendo_time', 0) or 0 > 0) %}
+                  <span class="text-nowrap text-muted" title="Nintendo time">
+                    <span class="controller-icon" aria-hidden="true">🎮</span>
+                    {{ person.get('nintendo_time', 0) }}
+                  </span>
+                {% endif %}
+                {% if person.get('sticker_credits', 0) %}
+                  <button
+                    class="btn btn-sm btn-outline-secondary sticker-picker-button"
+                    type="button"
+                    data-person-id="{{ person['id'] }}"
+                    data-sticker-credits="{{ person.get('sticker_credits', 0) }}"
+                    aria-label="Choose {{ person.get('sticker_credits', 0) }} stickers for {{ person.name }}"
+                    title="Choose stickers"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="40"
+                      height="40"
+                      viewBox="0 0 40 40"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="M20 3a17 17 0 1 0 17 17L26 16Z"
+                        fill="#ffc52e"
+                        stroke="#555"
+                        stroke-width="2"
+                      />
+                      <path
+                        d="M20 3 26 16 37 20Z"
+                        fill="#fff"
+                        stroke="#555"
+                        stroke-width="2"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M13 23q6 7 13 1M14 16v1M21 15v1"
+                        fill="none"
+                        stroke="#333"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </button>
+                {% endif %}
+              </div>
+              <div
+                class="person-sticker-section {{ 'd-none' if not person.get_stickers() and not person.get('sticker_credits', 0) else '' }}"
+              >
+                <div class="person-sticker-label">Stickers</div>
+                <div class="person-stickers" id="{{ person.id }}_stickers">
+                  {{ person.get_stickers() | join(' ') }}
+                </div>
+              </div>
+            </header>
+
+            {% set person_chores = [] %}
+            {% for chore in chores %}
+              {% if person['id'] in chore.get_assigned_to_ids() %}
+                {% set person_chores = person_chores.append(chore) %}
+              {% endif %}
+            {% endfor %}
+
+            {% if person_chores %}
+              <div class="person-chores">
+                {% for chore in person_chores %}
+                  {% set is_completed = person['id'] in chore.Get('completed_by', []) %}
+                  <article
+                    class="chore-list-item d-flex justify-content-between align-items-center gap-3 {{ 'is-completed' if is_completed else '' }}"
+                    data-chore-id="{{ chore.id }}"
+                    data-person-id="{{ person['id'] }}"
+                  >
+                    <div class="min-w-0">
+                      <div class="fw-semibold">
+                        {{ chore.get('name', 'Unnamed chore') }}
+                      </div>
+                      {% if chore['reward'] %}
+                        <span class="badge text-bg-success mt-1"
+                          >${{ chore['reward'] }}</span
+                        >
+                      {% endif %}
+                    </div>
+                    <div class="chore-action d-flex align-items-center gap-2">
+                      <input
+                        type="hidden"
+                        name="chore_id"
+                        value="{{ chore.id }}"
+                      />
+                      <input
+                        type="hidden"
+                        name="person_id"
+                        value="{{ person['id'] }}"
+                      />
+                      <input
+                        type="hidden"
+                        name="is_completed"
+                        value="{{ 'true' if is_completed else 'false' }}"
+                      />
+                      <button
+                        class="btn {{ 'btn-' if is_completed else 'btn-outline-' }}{{ person_color }} btn-sm"
+                        data-person-color="{{ person_color }}"
+                        type="button"
+                        aria-label="{{ 'Mark ' ~ chore.get('name', 'chore') ~ ' as not done' if is_completed else 'Mark ' ~ chore.get('name', 'chore') ~ ' as done' }}"
+                        onclick="completeChore(this)"
+                      >
+                        {% if chore.get('assignment_mode', None) == 'first-done' %}🏁{% endif %}
+                        {{ '✓' if is_completed else 'Done' }}
+                      </button>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-muted px-3 pb-3 mb-0">No chores assigned.</p>
+            {% endif %}
+          </section>
+        {% else %}
+          <div class="alert alert-light border mb-0">
+            No people have been added yet.
+          </div>
+        {% endfor %}
+      </div>
+    </main>
+
+    <div
+      class="modal fade"
+      id="stickerPickerModal"
+      tabindex="-1"
+      aria-labelledby="stickerPickerModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="stickerPickerModalLabel">
+              Choose stickers
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p id="sticker-picker-instructions" class="mb-3"></p>
+            <div
+              id="sticker-picker-options"
+              class="d-flex flex-wrap justify-content-center gap-2"
+            ></div>
+            <p
+              id="sticker-picker-status"
+              class="mt-3 mb-0"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p
+      id="sticker-save-status"
+      class="container text-danger"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></p>
+
+    <script src="/static/confetti.js"></script>
+    <script>
+      const stickerPickerModalElement =
+        document.getElementById("stickerPickerModal");
+      const stickerPickerModal = new bootstrap.Modal(stickerPickerModalElement);
+      const stickerPickerInstructions = document.getElementById(
+        "sticker-picker-instructions",
+      );
+      const stickerPickerOptions = document.getElementById(
+        "sticker-picker-options",
+      );
+      const stickerPickerStatus = document.getElementById(
+        "sticker-picker-status",
+      );
+      const stickerSaveStatus = document.getElementById("sticker-save-status");
+      let activeStickerButton;
+      let stickerChoices = [];
+      let selectedStickerIndexes = [];
+      let stickerPickerRequestId = 0;
+      let savingStickers = false;
+
+      document.querySelectorAll(".sticker-picker-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (!savingStickers) {
+            openStickerPicker(button);
+          }
+        });
+      });
+
+      async function openStickerPicker(button) {
+        activeStickerButton = button;
+        stickerChoices = [];
+        selectedStickerIndexes = [];
+        const credits = Number(button.dataset.stickerCredits);
+        const requestId = ++stickerPickerRequestId;
+        stickerPickerInstructions.textContent = `Select ${credits} sticker${credits === 1 ? "" : "s"}.`;
+        stickerPickerOptions.replaceChildren();
+        stickerPickerStatus.textContent = "Loading stickers...";
+        stickerSaveStatus.hidden = true;
+        activeStickerButton.disabled = true;
+        stickerPickerModal.show();
+
+        try {
+          const response = await fetch("/stickers/random_emoji/10");
+          if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+          }
+          stickerChoices = await response.json();
+          if (!Array.isArray(stickerChoices) || stickerChoices.length !== 10) {
+            throw new Error(
+              "The sticker service returned an invalid response.",
+            );
+          }
+          if (requestId !== stickerPickerRequestId) {
+            return;
+          }
+          if (credits > stickerChoices.length) {
+            throw new Error("There are more credits than available choices.");
+          }
+          renderStickerChoices(credits);
+        } catch (error) {
+          if (requestId !== stickerPickerRequestId) {
+            return;
+          }
+          console.error("Error loading sticker choices:", error);
+          stickerPickerStatus.textContent =
+            "Could not load sticker choices. Close and try again.";
+        }
+      }
+
+      function renderStickerChoices(credits) {
+        stickerPickerOptions.replaceChildren();
+        stickerChoices.forEach((sticker, index) => {
+          const choice = document.createElement("button");
+          choice.type = "button";
+          choice.className = "btn btn-outline-secondary fs-2";
+          choice.textContent = sticker;
+          choice.setAttribute("aria-pressed", "false");
+          choice.addEventListener("click", () => {
+            const selectedIndex = selectedStickerIndexes.indexOf(index);
+            if (selectedIndex !== -1) {
+              selectedStickerIndexes.splice(selectedIndex, 1);
+              choice.classList.remove("btn-primary");
+              choice.classList.add("btn-outline-secondary");
+              choice.setAttribute("aria-pressed", "false");
+              stickerPickerStatus.textContent = `${selectedStickerIndexes.length} of ${credits} selected.`;
+              return;
+            }
+            if (selectedStickerIndexes.length >= credits) {
+              return;
+            }
+
+            selectedStickerIndexes.push(index);
+            choice.classList.remove("btn-outline-secondary");
+            choice.classList.add("btn-primary");
+            choice.setAttribute("aria-pressed", "true");
+            stickerPickerStatus.textContent = `${selectedStickerIndexes.length} of ${credits} selected.`;
+            if (selectedStickerIndexes.length === credits) {
+              stickerPickerModal.hide();
+              saveSelectedStickers(activeStickerButton.dataset.personId);
+            }
+          });
+          stickerPickerOptions.append(choice);
+        });
+        stickerPickerStatus.textContent = `0 of ${credits} selected.`;
+      }
+
+      async function saveSelectedStickers(personId) {
+        const button = activeStickerButton;
+        const stickers = selectedStickerIndexes.map(
+          (index) => stickerChoices[index],
+        );
+        savingStickers = true;
+        document
+          .querySelectorAll(".sticker-picker-button")
+          .forEach((pickerButton) => {
+            pickerButton.disabled = true;
+          });
+        try {
+          const response = await fetch(`/stickers/add/${personId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ stickers }),
+          });
+          if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+          }
+          await response.json();
+          const stickerList = document.getElementById(`${personId}_stickers`);
+          stickerList
+            .closest(".person-sticker-section")
+            .classList.remove("d-none");
+          stickerList.textContent = [
+            stickerList.textContent.trim(),
+            ...stickers,
+          ]
+            .filter(Boolean)
+            .join(" ");
+          button.remove();
+          stickerSaveStatus.hidden = true;
+        } catch (error) {
+          console.error("Error adding stickers:", error);
+          stickerSaveStatus.textContent =
+            "Could not save stickers. Please select them again and retry.";
+          stickerSaveStatus.hidden = false;
+        } finally {
+          savingStickers = false;
+          document
+            .querySelectorAll(".sticker-picker-button")
+            .forEach((pickerButton) => {
+              pickerButton.disabled = false;
+            });
+        }
+      }
+
+      stickerPickerModalElement.addEventListener("hidden.bs.modal", () => {
+        stickerPickerRequestId += 1;
+        if (!savingStickers && activeStickerButton?.isConnected) {
+          activeStickerButton.disabled = false;
+        }
+      });
+
+      function playRandomSound() {
+        const sound = new Audio();
+        sound.src = "/get_sound?" + Date.now();
+        sound.play().catch((error) => {
+          console.error("Failed to play chore sound:", error);
+        });
+      }
+
+      function completeChore(button) {
+        playRandomSound();
+        const choreContainer = button.parentElement;
+        const formData = new FormData();
+        choreContainer.querySelectorAll("input").forEach((input) => {
+          formData.append(input.name, input.value);
+        });
+        button.disabled = true;
+
+        fetch("/chores/complete", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("Unable to mark chore as done");
+            }
+            return response.json();
+          })
+          .then((chore) => {
+            const isCompleted = chore.is_completed;
+            if (chore.assignment_mode === "first-done" && !isCompleted) {
+              window.location.reload();
+              return;
+            }
+
+            const completedInput = choreContainer.querySelector(
+              'input[name="is_completed"]',
+            );
+            const wasCompleted = completedInput.value === "true";
+            const column = button.closest(".person-column");
+            const badge = column.querySelector(".undone-count-badge");
+            let undoneCount = Number(badge.dataset.undoneCount);
+            if (wasCompleted !== isCompleted) {
+              undoneCount += isCompleted ? -1 : 1;
+            }
+            updateUndoneBadge(badge, undoneCount);
+
+            if (isCompleted && !wasCompleted && undoneCount === 0) {
+              confetti.start(5000);
+            }
+
+            if (chore.assignment_mode === "first-done" && isCompleted) {
+              const choreId =
+                choreContainer.closest(".chore-list-item").dataset.choreId;
+              const assignedTo = new Set(chore.assigned_to);
+              document
+                .querySelectorAll(
+                  `.chore-list-item[data-chore-id="${choreId}"]`,
+                )
+                .forEach((choreItem) => {
+                  const personId = Number(choreItem.dataset.personId);
+                  if (assignedTo.has(personId)) {
+                    return;
+                  }
+                  const otherCompletedInput = choreItem.querySelector(
+                    'input[name="is_completed"]',
+                  );
+                  if (otherCompletedInput.value !== "true") {
+                    const otherBadge = document
+                      .getElementById(`person-heading-${personId}`)
+                      .querySelector(".undone-count-badge");
+                    updateUndoneBadge(
+                      otherBadge,
+                      Number(otherBadge.dataset.undoneCount) - 1,
+                    );
+                  }
+                  const otherColumn = document.querySelector(
+                    `.person-column[data-person-id="${personId}"]`,
+                  );
+                  choreItem.remove();
+                  if (!otherColumn.querySelector(".chore-list-item")) {
+                    const emptyMessage = document.createElement("p");
+                    emptyMessage.className = "text-muted px-3 pb-3 mb-0";
+                    emptyMessage.textContent = "No chores assigned.";
+                    otherColumn
+                      .querySelector(".person-chores")
+                      .replaceWith(emptyMessage);
+                  }
+                });
+            }
+
+            completedInput.value = String(isCompleted);
+            const choreCard = choreContainer.closest(".chore-list-item");
+            choreCard.classList.toggle("is-completed", isCompleted);
+            const personColor = button.dataset.personColor;
+            button.classList.toggle(`btn-${personColor}`, isCompleted);
+            button.classList.toggle(`btn-outline-${personColor}`, !isCompleted);
+            button.textContent = isCompleted ? "✓" : "Done";
+            button.disabled = false;
+          })
+          .catch((error) => {
+            console.error("Error completing chore:", error);
+            button.disabled = false;
+          });
+      }
+
+      function updateUndoneBadge(badge, undoneCount) {
+        badge.dataset.undoneCount = String(undoneCount);
+        badge.classList.toggle("text-bg-success", undoneCount === 0);
+        badge.classList.toggle("text-bg-secondary", undoneCount !== 0);
+        badge.textContent =
+          undoneCount === 0 ? "ALL DONE" : undoneCount + " undone";
+      }
+    </script>
+  </body>
+</html>
