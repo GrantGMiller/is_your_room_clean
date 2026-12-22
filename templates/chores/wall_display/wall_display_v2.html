@@ -98,6 +98,28 @@
       .chore-action {
         flex: 0 0 auto;
       }
+
+      .room-cleanliness-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .room-cleanliness-chip {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .room-cleanliness-chip:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+      }
+
+      .room-detail-image {
+        max-height: 65vh;
+        object-fit: contain;
+      }
     </style>
   </head>
 
@@ -145,6 +167,28 @@
         </a>
       </div>
 
+      {% if room_devices %}
+        <div class="room-cleanliness-list" aria-label="Room cleanliness">
+          {% for device in room_devices %}
+            {% set room_name = device.get('attributes', {}).get('name', 'Room') %}
+            {% set room_score = room_scores.get(room_name) %}
+            <button
+              class="badge fs-6 room-cleanliness-chip {{ 'text-bg-danger' if room_score is not none and room_score < 40 else 'text-bg-warning' if room_score is not none and room_score < 50 else 'text-bg-success' if room_score is not none else 'text-bg-secondary' }}"
+              type="button"
+              data-device-id="{{ device['id'] }}"
+              data-room-name="{{ room_name }}"
+              aria-label="Show cleanliness details for {{ room_name }}"
+            >
+              <span>{{ room_name }}</span>
+              <span aria-hidden="true">·</span>
+              <span class="room-cleanliness-score">
+                {{ room_score if room_score is not none else '—' }}% Clean
+              </span>
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+
       <div class="chores-board" id="person-chores">
         {% for person in persons %}
           {% set undone_count = namespace(value=0) %}
@@ -153,7 +197,7 @@
               {% set undone_count.value = undone_count.value + 1 %}
             {% endif %}
           {% endfor %}
-          {% set person_color = person.get('color', 'primary') %}
+          {% set person_color = person.get('color') or 'primary' %}
 
           <section
             class="person-column border-{{ person_color }}"
@@ -319,6 +363,58 @@
 
     <div
       class="modal fade"
+      id="roomDetailsModal"
+      tabindex="-1"
+      aria-labelledby="room-details-title"
+      aria-hidden="true"
+    >
+      <div
+        class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="room-details-title"></h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-3">
+              <span
+                id="room-details-score"
+                class="badge text-bg-secondary"
+              ></span>
+            </p>
+            <div class="text-center mb-3">
+              <img
+                id="room-details-image"
+                class="room-detail-image img-fluid rounded"
+                alt=""
+                hidden
+              />
+              <p
+                id="room-details-image-status"
+                class="text-muted mb-0"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
+            <p
+              id="room-details-summary"
+              class="mb-0"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
       id="stickerPickerModal"
       tabindex="-1"
       aria-labelledby="stickerPickerModalLabel"
@@ -376,11 +472,146 @@
         "sticker-picker-status",
       );
       const stickerSaveStatus = document.getElementById("sticker-save-status");
+      const roomDetailsModalElement =
+        document.getElementById("roomDetailsModal");
+      const roomDetailsModal = new bootstrap.Modal(roomDetailsModalElement);
+      const roomDetailsTitle = document.getElementById("room-details-title");
+      const roomDetailsScore = document.getElementById("room-details-score");
+      const roomDetailsImage = document.getElementById("room-details-image");
+      const roomDetailsImageStatus = document.getElementById(
+        "room-details-image-status",
+      );
+      const roomDetailsSummary = document.getElementById(
+        "room-details-summary",
+      );
+      let roomDetailsRequestId = 0;
+      let roomSummaryRetryTimeout;
+      let roomSummaryAttempts = 0;
       let activeStickerButton;
       let stickerChoices = [];
       let selectedStickerIndexes = [];
       let stickerPickerRequestId = 0;
       let savingStickers = false;
+
+      document.querySelectorAll(".room-cleanliness-chip").forEach((button) => {
+        button.addEventListener("click", () => openRoomDetails(button));
+      });
+
+      roomDetailsModalElement.addEventListener("hidden.bs.modal", () => {
+        roomDetailsRequestId += 1;
+        window.clearTimeout(roomSummaryRetryTimeout);
+        roomDetailsImage.removeAttribute("src");
+      });
+
+      function openRoomDetails(button) {
+        const requestId = ++roomDetailsRequestId;
+        window.clearTimeout(roomSummaryRetryTimeout);
+        roomSummaryAttempts = 0;
+        const deviceId = button.dataset.deviceId;
+        const roomName = button.dataset.roomName;
+        const initialScoreClass =
+          ["text-bg-danger", "text-bg-warning", "text-bg-success"].find(
+            (className) => button.classList.contains(className),
+          ) || "text-bg-secondary";
+
+        roomDetailsTitle.textContent = roomName;
+        roomDetailsScore.className = `badge ${initialScoreClass}`;
+        roomDetailsScore.textContent = button
+          .querySelector(".room-cleanliness-score")
+          .textContent.trim();
+        roomDetailsImage.hidden = true;
+        roomDetailsImageStatus.hidden = false;
+        roomDetailsImageStatus.textContent = "Loading room image...";
+        roomDetailsSummary.textContent = "Loading room summary...";
+        roomDetailsModal.show();
+
+        roomDetailsImage.alt = `${roomName} snapshot`;
+        roomDetailsImage.onload = () => {
+          if (requestId !== roomDetailsRequestId) {
+            return;
+          }
+          roomDetailsImage.hidden = false;
+          roomDetailsImageStatus.hidden = true;
+        };
+        roomDetailsImage.onerror = () => {
+          if (requestId !== roomDetailsRequestId) {
+            return;
+          }
+          roomDetailsImageStatus.textContent = "Room image is unavailable.";
+        };
+        roomDetailsImage.src = `/get_snapshot/${encodeURIComponent(deviceId)}`;
+        loadRoomSummary(button, requestId);
+      }
+
+      async function loadRoomSummary(button, requestId) {
+        try {
+          const response = await fetch(
+            `/image/${encodeURIComponent(button.dataset.deviceId)}`,
+          );
+          if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+          }
+          const data = await response.json();
+          if (requestId !== roomDetailsRequestId) {
+            return;
+          }
+
+          if (data.cleanliness !== null && data.cleanliness !== undefined) {
+            const cleanliness = Number(data.cleanliness);
+            if (Number.isFinite(cleanliness)) {
+              updateRoomCleanliness(button, cleanliness);
+            }
+          }
+
+          if (typeof data.summary === "string" && data.summary.trim()) {
+            roomDetailsSummary.textContent = data.summary;
+            return;
+          }
+          roomDetailsSummary.textContent = data.scoring_in_progress
+            ? "Analyzing room..."
+            : "Room summary is not available yet.";
+        } catch (error) {
+          if (requestId !== roomDetailsRequestId) {
+            return;
+          }
+          console.error("Error loading room summary:", error);
+          roomDetailsSummary.textContent =
+            "Could not load the room summary yet.";
+        }
+
+        if (requestId === roomDetailsRequestId) {
+          roomSummaryAttempts += 1;
+          if (roomSummaryAttempts < 5) {
+            roomSummaryRetryTimeout = window.setTimeout(
+              () => loadRoomSummary(button, requestId),
+              8000,
+            );
+          } else {
+            roomDetailsSummary.textContent =
+              "Room summary is not available yet. Try again later.";
+          }
+        }
+      }
+
+      function updateRoomCleanliness(button, cleanliness) {
+        const badgeClass =
+          cleanliness < 40
+            ? "text-bg-danger"
+            : cleanliness < 50
+              ? "text-bg-warning"
+              : "text-bg-success";
+        button.classList.remove(
+          "text-bg-danger",
+          "text-bg-warning",
+          "text-bg-success",
+          "text-bg-secondary",
+        );
+        button.classList.add(badgeClass);
+        button.querySelector(".room-cleanliness-score").textContent =
+          `${cleanliness}% Clean`;
+        roomDetailsScore.className = `badge ${badgeClass}`;
+        roomDetailsScore.textContent = `${cleanliness}% Clean`;
+      }
 
       document.querySelectorAll(".sticker-picker-button").forEach((button) => {
         button.addEventListener("click", () => {

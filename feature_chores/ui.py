@@ -673,7 +673,7 @@ def setup(a: Application):
 
         return redirect('/wall_display')
 
-    def render_chores_wall_display(template_name):
+    def render_chores_wall_display(template_name, include_room_cleanliness=False):
         wall_user = get_current_wall_user()
         print('get_current_wall_user=', wall_user)
         if not wall_user:
@@ -683,12 +683,15 @@ def setup(a: Application):
 
         ring_user = wall_user.get_ring_user()
         session.pop('person_id', None)
-        return render_template(
-            template_name,
-            ring_user=ring_user,
-            persons=helpers.get_persons(ring_user),
-            chores=helpers.get_chores(ring_user),
-        )
+        template_context = {
+            'ring_user': ring_user,
+        }
+        template_context['persons'] = helpers.get_persons(ring_user)
+        template_context['chores'] = helpers.get_chores(ring_user)
+        if include_room_cleanliness:
+            template_context['room_devices'] = ring_user.get_devices()
+            template_context['room_scores'] = ring_user.Get('last_clean_score', {}) or {}
+        return render_template(template_name, **template_context)
 
     @app.route('/wall_display', methods=['GET'])
     def chores_wall_display():
@@ -696,7 +699,10 @@ def setup(a: Application):
 
     @app.route('/wall_display/v2', methods=['GET'])
     def chores_wall_display_v2():
-        return render_chores_wall_display('chores/wall_display/wall_display_v2.html')
+        return render_chores_wall_display(
+            'chores/wall_display/wall_display_v2.html',
+            include_room_cleanliness=True,
+        )
 
     @app.route('/chores/clear_completed')
     def chores_clear_completed():
