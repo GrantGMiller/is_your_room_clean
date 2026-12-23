@@ -27,7 +27,7 @@
       }
 
       .person-column {
-        flex: 0 0 min(21rem, calc(100vw - 3rem));
+        flex: 0 0 var(--person-column-width, min(21rem, calc(100vw - 3rem)));
         min-width: 0;
         overflow: hidden;
         border: 1px solid var(--bs-border-color);
@@ -473,6 +473,52 @@
         dateStyle: "medium",
         timeStyle: "short",
       });
+
+      const choreBoard = document.getElementById("person-chores");
+
+      function sizeChoreColumns() {
+        const columns = choreBoard.querySelectorAll(".person-column");
+        if (!columns.length) {
+          return;
+        }
+
+        const boardWidth = choreBoard.clientWidth;
+        const gap = parseFloat(getComputedStyle(choreBoard).columnGap) || 0;
+        const rootFontSize = parseFloat(
+          getComputedStyle(document.documentElement).fontSize,
+        );
+        const comfortableWidth = 21 * rootFontSize;
+        const peekWidth = 2 * rootFontSize;
+        let visibleColumnCount = Math.max(
+          1,
+          Math.ceil((boardWidth + gap) / (comfortableWidth + gap)),
+        );
+
+        while (
+          visibleColumnCount > 1 &&
+          (boardWidth - visibleColumnCount * gap - peekWidth) /
+            visibleColumnCount <
+            comfortableWidth * 0.75
+        ) {
+          visibleColumnCount -= 1;
+        }
+
+        let columnWidth = Math.min(comfortableWidth, boardWidth);
+        if (columns.length > visibleColumnCount) {
+          columnWidth = Math.min(
+            comfortableWidth,
+            (boardWidth - visibleColumnCount * gap - peekWidth) /
+              visibleColumnCount,
+          );
+        }
+
+        choreBoard.style.setProperty(
+          "--person-column-width",
+          `${columnWidth}px`,
+        );
+      }
+
+      new ResizeObserver(sizeChoreColumns).observe(choreBoard);
 
       function updateWallDisplayClock() {
         const now = new Date();
