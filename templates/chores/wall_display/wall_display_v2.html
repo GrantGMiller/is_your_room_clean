@@ -488,7 +488,7 @@
           getComputedStyle(document.documentElement).fontSize,
         );
         const comfortableWidth = 21 * rootFontSize;
-        const peekWidth = 2 * rootFontSize;
+        const peekWidth = 4 * rootFontSize;
         let visibleColumnCount = Math.max(
           1,
           Math.ceil((boardWidth + gap) / (comfortableWidth + gap)),
@@ -518,6 +518,7 @@
         );
       }
 
+      sizeChoreColumns();
       new ResizeObserver(sizeChoreColumns).observe(choreBoard);
 
       function updateWallDisplayClock() {
