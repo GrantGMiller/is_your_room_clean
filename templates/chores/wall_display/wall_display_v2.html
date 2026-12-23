@@ -202,11 +202,13 @@
               {% set undone_count.value = undone_count.value + 1 %}
             {% endif %}
           {% endfor %}
-          {% set person_color = person.get('color') or 'primary' %}
+          {% set person_color = (person.get('color') or 'primary') | lower %}
+          {% set person_display_color = 'secondary' if person_color == 'light' else person_color %}
+          {% set person_avatar_color = 'dark' if person_color == 'light' else person_display_color %}
 
           <section
-            class="person-column border-{{ person_color }}"
-            style="--person-color: var(--bs-{{ person_color }}-rgb)"
+            class="person-column border-{{ person_display_color }}"
+            style="--person-color: var(--bs-{{ person_display_color }}-rgb)"
             data-person-id="{{ person['id'] }}"
             aria-labelledby="person-heading-{{ person['id'] }}"
           >
@@ -222,7 +224,7 @@
                   onclick="window.location = '/wall_display/person/{{ person['id'] }}'"
                 >
                   <span
-                    class="person-avatar bg-{{ person_color or 'primary' }} text-white"
+                    class="person-avatar bg-{{ person_avatar_color }} text-white"
                   >
                     {{ person.name[:1] }}
                   </span>
@@ -343,8 +345,8 @@
                         value="{{ 'true' if is_completed else 'false' }}"
                       />
                       <button
-                        class="btn {{ 'btn-' if is_completed else 'btn-outline-' }}{{ person_color }} btn-sm"
-                        data-person-color="{{ person_color }}"
+                        class="btn {{ 'btn-' if is_completed else 'btn-outline-' }}{{ person_display_color }} btn-sm"
+                        data-person-color="{{ person_display_color }}"
                         type="button"
                         aria-label="{{ 'Mark ' ~ chore.get('name', 'chore') ~ ' as not done' if is_completed else 'Mark ' ~ chore.get('name', 'chore') ~ ' as done' }}"
                         onclick="completeChore(this)"
