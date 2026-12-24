@@ -695,7 +695,15 @@ def setup(a: Application):
 
     @app.route('/wall_display', methods=['GET'])
     def chores_wall_display():
+        return render_chores_wall_display(
+            'chores/wall_display/wall_display_v2.html',
+            include_room_cleanliness=True,
+        )
+    
+    @app.route('/wall_display/v1', methods=['GET'])
+    def chores_wall_display_v1():
         return render_chores_wall_display('chores/wall_display/wall_display.html')
+    
 
     @app.route('/wall_display/v2', methods=['GET'])
     def chores_wall_display_v2():
