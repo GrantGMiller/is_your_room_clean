@@ -52,6 +52,7 @@ class Person(BaseTable):
     stickers: List[str] = []
     sticker_archive: List[str] = []
     num_of_completed_chores: int = 0
+    sticker_reward_last_all_chores_date: Optional[str] = None
     tags_enabled: Dict[str, bool] = {}
 
     def get_number_of_undone_chores(self) -> int:
@@ -66,10 +67,17 @@ class Person(BaseTable):
     def is_tag_enabled(self, tag: str) -> bool:
         return self.Get('tags_enabled', {}).get(tag, False)
 
-    def inc_completed_chore_count(self):
+    def add_sticker_credit(self):
+        self["sticker_credits"] = (self.get("sticker_credits", 0) or 0) + 1
+
+    def inc_completed_chore_count(self, sticker_reward_interval: Optional[int] = 15):
         self['num_of_completed_chores'] = (self.get('num_of_completed_chores', 0) or 0) + 1
-        if self['num_of_completed_chores'] % 15 == 0:
-            self['sticker_credits'] = (self.get('sticker_credits', 0) or 0) + 1
+        if (
+            sticker_reward_interval
+            and self['num_of_completed_chores'] % sticker_reward_interval == 0
+        ):
+            self.add_sticker_credit()
+
 
     def get_stickers(self) -> List[str]:
         stickers = self.Get('stickers', []) or []

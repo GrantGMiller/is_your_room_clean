@@ -313,7 +313,7 @@
               <div class="person-chores">
                 {% for chore in person_chores %}
                   {% set is_completed = person['id'] in chore.Get('completed_by', []) %}
-                    {% set is_first_done = chore.get('assignment_mode', None) == 'first-done' %}
+                  {% set is_first_done = chore.get('assignment_mode', None) == 'first-done' %}
                   <article
                     class="chore-list-item d-flex justify-content-between align-items-center gap-3 {{ 'is-completed' if is_completed else '' }}"
                     data-chore-id="{{ chore.id }}"
@@ -354,7 +354,7 @@
                         aria-label="{{ 'Mark ' ~ chore.get('name', 'chore') ~ ' as not done' if is_completed else 'Mark ' ~ chore.get('name', 'chore') ~ ' as done' }}"
                         onclick="completeChore(this)"
                       >
-                        {% if is_first_done %}🏁 {% endif %}
+                        {% if is_first_done %}🏁{% endif %}
                         {{ 'Done ✅' if is_completed else 'Undone' }}
                       </button>
                     </div>
@@ -934,6 +934,9 @@
               `Mark ${button.dataset.choreName} as ${isCompleted ? "not done" : "done"}`,
             );
             button.disabled = false;
+            if (chore.sticker_rewarded) {
+              window.location.reload();
+            }
           })
           .catch((error) => {
             console.error("Error completing chore:", error);

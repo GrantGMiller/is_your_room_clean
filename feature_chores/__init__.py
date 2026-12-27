@@ -28,9 +28,7 @@ def update_job_clear_completed_chores(user):
     for time_of_day, time_iso in chore_times_usertz.items():
         time_obj_usertz = datetime.time.fromisoformat(time_iso)
         job_name = f"clear_completed_chores_{time_of_day}_{user['id']}"
-        existing_job:Job = app.jobs.Find(
-            name=job_name
-        )
+        existing_job = app.jobs.Find(name=job_name)
         if existing_job:
             existing_job.Delete()
 
@@ -74,12 +72,23 @@ def clear_completed_chores(user_id:int):
         user = app.get_user(user_id)
         if user:
             user = user.get_ring_user()
+            sticker_reward_interval = user.get(
+                'reward_one_sticker_per_x_chores_completed', 15
+            )
+            if (
+                user.get('enable_sticker_rewards', True) is not True
+                or isinstance(sticker_reward_interval, bool)
+                or not isinstance(sticker_reward_interval, int)
+                or sticker_reward_interval < 1
+            ):
+                sticker_reward_interval = None
+
             for chore in get_chores(user):
                 for person_id in chore.Get('completed_by', []):
                     person = app.db.FindOne(Person, id=person_id, owner_id=user['id'])
                     if person:
                         chore.unassign(person)
-                        person.inc_completed_chore_count()
+                        person.inc_completed_chore_count(sticker_reward_interval)
                         num_chores_complted[person['id']] = num_chores_complted.get(person['id'], 0) + 1
                         print('chore.reward=', chore['reward'])
                         if chore.get('reward', 0):

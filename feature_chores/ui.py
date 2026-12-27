@@ -449,6 +449,27 @@ def setup(a: Application):
             return redirect('/dashboard')
         
         if request.method == "POST":
+            reward_every_x_chores_enabled = (
+                request.form.get("reward_stickers_every_x_chores_enabled") == "on"
+            )
+            if reward_every_x_chores_enabled:
+                try:
+                    reward_interval = int(
+                        request.form.get(
+                            "reward_one_sticker_per_x_chores_completed", ""
+                        )
+                    )
+                except (TypeError, ValueError):
+                    return jsonify({
+                        "error": "The sticker reward interval must be a positive whole number."
+                    }), 400
+                if reward_interval < 1:
+                    return jsonify({
+                        "error": "The sticker reward interval must be a positive whole number."
+                    }), 400
+            else:
+                reward_interval = 0
+
             print('request.form=', request.form)
             should_refresh_chores = False
             for key in ['morning_time', 'afternoon_time', 'evening_time']:
@@ -469,6 +490,13 @@ def setup(a: Application):
             user['enable_daylight_savings'] = (
                     request.form.get("enable_daylight_savings") == "on"
             )
+            user["enable_sticker_rewards"] = (
+                request.form.get("enable_sticker_rewards") == "on"
+            )
+            user["enable_sticker_reward_when_chores_done"] = (
+                request.form.get("enable_sticker_reward_when_chores_done") == "on"
+            )
+            user["reward_one_sticker_per_x_chores_completed"] = reward_interval
 
             helpers.refresh_all_current_user_chores()
             print('218 update clean completed jobs')
@@ -481,6 +509,11 @@ def setup(a: Application):
                     "enable_daylight_savings": user.get(
                         "enable_daylight_savings", True
                     ),
+                    "enable_sticker_rewards": user["enable_sticker_rewards"],
+                    "enable_sticker_reward_when_chores_done": user[
+                        "enable_sticker_reward_when_chores_done"
+                    ],
+                    "reward_one_sticker_per_x_chores_completed": reward_interval,
                 })
 
             return redirect("/chores/overview")
@@ -491,7 +524,13 @@ def setup(a: Application):
             timezone=user.get("timezone", "US/Eastern"),
             timezones=pytz.all_timezones,
             enable_daylight_savings=user.get("enable_daylight_savings", True),
-
+            enable_sticker_rewards=user.get("enable_sticker_rewards", True),
+            enable_sticker_reward_when_chores_done=user.get(
+                "enable_sticker_reward_when_chores_done", False
+            ),
+            reward_one_sticker_per_x_chores_completed=user.get(
+                "reward_one_sticker_per_x_chores_completed", 15
+            ),
         )
 
     @app.route('/chores/assign', methods=['POST'])
@@ -600,13 +639,36 @@ def setup(a: Application):
         ):
             return 'chore or person not found', 404
 
+        user = app.get_current_user()
         is_completed = request.form.get('is_completed', 'false').lower() == 'true'
+        sticker_rewarded = False
         if is_completed:
             chore.mark_incomplete_by(person['id'])
         else:
             chore.mark_completed_by(person['id'])
+            if (
+                user
+                and user.get("enable_sticker_rewards", True) is True
+                and user.get("enable_sticker_reward_when_chores_done", False) is True
+                and person.get_number_of_chores_incomplete() == 0
+            ):
+                reward_date = datetime.datetime.now(
+                    pytz.timezone(user.get("timezone") or "UTC")
+                ).date().isoformat()
+                if (
+                    person.get("sticker_reward_last_all_chores_date")
+                    != reward_date
+                ):
+                    person.add_sticker_credit()
+                    person["sticker_reward_last_all_chores_date"] = reward_date
+                    sticker_rewarded = True
 
-        return jsonify({**chore.ui_safe(), 'is_completed': not is_completed})
+        return jsonify({
+            **chore.ui_safe(),
+            'is_completed': not is_completed,
+            'sticker_rewarded': sticker_rewarded,
+            'sticker_credits': person.get('sticker_credits', 0) or 0,
+        })
 
     @app.route('/chores/view', methods=['GET'])
     def chores_assignee_view():

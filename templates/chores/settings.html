@@ -27,17 +27,19 @@
         >
       </div>
 
-      <section
-        class="card shadow-sm"
-        aria-labelledby="assignment-times-heading"
-      >
-        <div class="card-body p-4">
-          <h2 class="h5 mb-1" id="assignment-times-heading">Daily schedule</h2>
-          <p class="text-muted mb-4">
-            Chores marked morning, afternoon, or evening will use these times.
-          </p>
+      <form method="post" id="chore-settings-form">
+        <section
+          class="card shadow-sm"
+          aria-labelledby="assignment-times-heading"
+        >
+          <div class="card-body p-4">
+            <h2 class="h5 mb-1" id="assignment-times-heading">
+              Daily schedule
+            </h2>
+            <p class="text-muted mb-4">
+              Chores marked morning, afternoon, or evening will use these times.
+            </p>
 
-          <form method="post" id="chore-settings-form">
             <div class="row g-3">
               <div class="col-12 col-md-4">
                 <label class="form-label" for="morning-time">Morning</label>
@@ -92,7 +94,7 @@
                 Used to schedule chores at the correct local time.
               </div>
             </div>
-            <div class="form-check mt-3">
+            {# <div class="form-check mt-3">
               <input
                 class="form-check-input"
                 type="checkbox"
@@ -103,30 +105,154 @@
               <label class="form-check-label" for="enable-daylight-savings">
                 Enable daylight savings
               </label>
-            </div>
-          </form>
+            </div> #}
+          </div>
+        </section>
+
+        <div class="card shadow-sm mt-4">
+          <div class="card-body p-4">
+            <section class="mt-4" aria-labelledby="sticker-rewards-heading">
+              <h2 class="h5 mb-1" id="sticker-rewards-heading">
+                Sticker rewards
+              </h2>
+              <p class="text-muted mb-3">
+                Sticker rewards add credits that people can redeem for stickers.
+              </p>
+
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="enable-sticker-rewards"
+                  name="enable_sticker_rewards"
+                  {% if enable_sticker_rewards %}checked{% endif %}
+                />
+                <label class="form-check-label" for="enable-sticker-rewards">
+                  Enable reward stickers
+                </label>
+              </div>
+
+              <div class="ms-4 mt-2">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="reward-sticker-when-chores-done"
+                    name="enable_sticker_reward_when_chores_done"
+                    {% if enable_sticker_reward_when_chores_done %}checked{% endif %}
+                  />
+                  <label
+                    class="form-check-label"
+                    for="reward-sticker-when-chores-done"
+                  >
+                    Reward with a sticker when all chores are complete
+                  </label>
+                </div>
+
+                <div class="form-check mt-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="reward-sticker-every-x-chores"
+                    name="reward_stickers_every_x_chores_enabled"
+                    {% if reward_one_sticker_per_x_chores_completed > 0 %}checked{% endif %}
+                  />
+                  <label
+                    class="form-check-label"
+                    for="reward-sticker-every-x-chores"
+                  >
+                    Reward with a sticker for every
+                  </label>
+                  <div class="d-flex align-items-center gap-2 ms-4 mt-1">
+                    <input
+                      class="form-control"
+                      type="number"
+                      id="reward-one-sticker-per-x-chores"
+                      name="reward_one_sticker_per_x_chores_completed"
+                      min="1"
+                      step="1"
+                      value="{{ reward_one_sticker_per_x_chores_completed if reward_one_sticker_per_x_chores_completed > 0 else 15 }}"
+                      {% if reward_one_sticker_per_x_chores_completed <= 0 %}disabled{% endif %}
+                      required
+                      aria-label="Number of chores completed per sticker reward"
+                      style="max-width: 8rem"
+                    />
+                    <span>chores completed</span>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="form-text mt-2"
+                id="sticker-reward-settings-status"
+                role="status"
+                aria-live="polite"
+              ></div>
+            </section>
+          </div>
         </div>
-      </section>
+      </form>
       {% if current_user.email in enabled_features.admins %}
-        <button
-          onclick="window.location = '/chores/clear_completed'"
-        >
-          Clear completed chores
-        </button>
+        <div class="card-body p-4">
+          <section>
+            <button onclick="window.location = '/chores/clear_completed'">
+              Clear completed chores
+            </button>
+          </section>
+        </div>
       {% endif %}
     </main>
     <script>
       const settingsForm = document.getElementById("chore-settings-form");
+      const stickerRewardEveryXCheckbox = document.getElementById(
+        "reward-sticker-every-x-chores",
+      );
+      const stickerRewardInterval = document.getElementById(
+        "reward-one-sticker-per-x-chores",
+      );
+      const stickerRewardSettingsStatus = document.getElementById(
+        "sticker-reward-settings-status",
+      );
       let saveTimer;
 
-      function saveSettings() {
-        fetch(settingsForm.action || window.location.href, {
-          method: "POST",
-          body: new FormData(settingsForm),
-          headers: { "X-Requested-With": "XMLHttpRequest" },
-        }).catch((error) =>
-          console.error("Error saving chore settings:", error),
-        );
+      function updateStickerRewardIntervalState() {
+        stickerRewardInterval.disabled = !stickerRewardEveryXCheckbox.checked;
+      }
+
+      updateStickerRewardIntervalState();
+      stickerRewardEveryXCheckbox.addEventListener(
+        "change",
+        updateStickerRewardIntervalState,
+      );
+
+      async function saveSettings() {
+        if (
+          !stickerRewardInterval.disabled &&
+          !stickerRewardInterval.reportValidity()
+        ) {
+          return;
+        }
+
+        stickerRewardSettingsStatus.textContent = "Saving...";
+        try {
+          const response = await fetch(
+            settingsForm.action || window.location.href,
+            {
+              method: "POST",
+              body: new FormData(settingsForm),
+              headers: { "X-Requested-With": "XMLHttpRequest" },
+            },
+          );
+          if (!response.ok) {
+            throw new Error(
+              `Settings save failed with status ${response.status}`,
+            );
+          }
+          stickerRewardSettingsStatus.textContent = "Settings saved.";
+        } catch (error) {
+          console.error("Error saving chore settings:", error);
+          stickerRewardSettingsStatus.textContent =
+            "Could not save settings. Please try again.";
+        }
       }
 
       function scheduleSettingsSave() {
