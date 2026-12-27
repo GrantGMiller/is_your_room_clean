@@ -112,7 +112,7 @@ def archive_all_stickers():
             if not person:
                 continue
             archive_stickers(person['id'])
-            ret.append(person['name'])
+            ret.append(person.get('name', None))
         return ret
 
 
