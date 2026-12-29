@@ -16,7 +16,7 @@ from ring import user as ring_user
 from feature_email.helpers import send_email
 from slack import send_slack_message
 
-app: Flask
+app: Application
 
 
 def setup(a: Application):
@@ -31,12 +31,10 @@ def get_daily_job_name(user_id: int):
 def update_email_job(user_id: int):
     print('update_email_job', user_id)
     user_id = int(user_id)
-    app.db = cast(Dictabase, app.db)
-    app.jobs = cast(JobScheduler, app.jobs)
     if not app:
         return
     with app.app_context():
-        existing_job: Job = app.jobs.Find(name=get_daily_job_name(user_id))
+        existing_job = app.jobs.Find(name=get_daily_job_name(user_id))
         if existing_job:
             existing_job.Delete()
 

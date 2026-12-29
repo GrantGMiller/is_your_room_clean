@@ -107,6 +107,7 @@ def get_random_emoji(number: int):
 
 def archive_all_stickers():
     with app.app_context():
+        send_slack_message('Starting archive_all_stickers job')
         ret = []
         for person in app.db.FindAll(Person):
             if not person:
@@ -118,6 +119,7 @@ def archive_all_stickers():
 
 def archive_stickers(person_id: int):
     with app.app_context():
+        send_slack_message('Starting archive_stickers for person_id=', person_id)
         person = app.get_person(person_id)
         if not person:
             return jsonify({"error": "Person not found"}), 404
