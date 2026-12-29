@@ -330,6 +330,23 @@
                     ></button>
                   </div>
                   <div class="modal-body">
+                    <label for="person-add-time-device" class="form-label">
+                      Nintendo device
+                    </label>
+                    <select
+                      class="form-select mb-3"
+                      id="person-add-time-device"
+                      required
+                    >
+                      {% for device_option in nintendo_device_names %}
+                        <option
+                          value="{{ device_option }}"
+                          {% if device_option == device_name %}selected{% endif %}
+                        >
+                          {{ device_option }}
+                        </option>
+                      {% endfor %}
+                    </select>
                     <label for="person-add-time-minutes" class="form-label">
                       Minutes to add
                     </label>
@@ -828,6 +845,7 @@
 
       if (personAddTimeForm) {
         const addTimeInput = document.getElementById("person-add-time-minutes");
+        const addTimeDevice = document.getElementById("person-add-time-device");
         const addTimeError = document.getElementById("person-add-time-error");
         const addTimeSubmit = document.getElementById("person-add-time-submit");
         const addTimeStatus = document.getElementById("add-person-time-status");
@@ -857,7 +875,10 @@
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ minutes: minutes }),
+                body: JSON.stringify({
+                  minutes: minutes,
+                  device_name: addTimeDevice.value,
+                }),
               },
             );
             const result = await response.json();

@@ -95,9 +95,12 @@ def setup(a: Application):
             and person.get_number_of_undone_chores() > 0
         )
 
+        from feature_nintendo import get_device_names
+
         return render_template(
             'chores/wall_display/person_page.html',
             person=person,
+            nintendo_device_names=get_device_names(person['owner_id']),
             rooms_to_clean=rooms_to_clean,
             current_cleanliness=current_cleanliness,
             minimum_cleanliness=minimum_cleanliness,
@@ -146,13 +149,23 @@ def setup(a: Application):
         ):
             return jsonify({"error": "Minutes must be a positive whole number"}), 400
 
-        device_name = person.get('nintendo_device_name')
+        device_name = payload.get(
+            'device_name', person.get('nintendo_device_name')
+        )
         if not device_name:
             return jsonify({"error": "No Nintendo device is associated with this person"}), 400
 
         current_user = app.get_current_user()
         if not current_user:
             return jsonify({"error": "User not found"}), 404
+
+        from feature_nintendo import get_device_names, get_ns_manager
+
+        if (
+            not isinstance(device_name, str)
+            or device_name not in get_device_names(person['owner_id'])
+        ):
+            return jsonify({"error": "Invalid Nintendo device"}), 400
         
         user = current_user.get_ring_user()
         if (
@@ -182,8 +195,6 @@ def setup(a: Application):
             return jsonify({
                 "error": "Requested time exceeds the available balance"
             }), 400
-
-        from feature_nintendo import get_ns_manager
 
         ns = get_ns_manager(person['owner_id'])
         ns.add_playtime_minutes_for_today(device_name, minutes)
