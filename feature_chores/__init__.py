@@ -11,6 +11,7 @@ from feature_chores.models import Person, get_user_local_dt_from_utc, get_utc_fr
 from feature_chores.helpers import get_chores
 from feature_chores.wall_display import setup as setup_wall_display
 from feature_nintendo.rewards import give_nintendo_reward
+from slack import send_slack_message
 
 def setup(a: Application):
     global app
@@ -50,7 +51,8 @@ def update_job_clear_completed_chores(user):
             name=job_name,
             func=clear_completed_chores,
             args=(user['id'],),
-            days=1
+            days=1,
+            errorCallback=send_slack_message,
        )
         print('46 new job created', new_job['name'], new_job['startDT'])
 
