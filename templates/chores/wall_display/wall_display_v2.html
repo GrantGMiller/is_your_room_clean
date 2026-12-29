@@ -292,14 +292,16 @@
                   </button>
                 {% endif %}
               </div>
-              <div
-                class="person-sticker-section {{ 'd-none' if not person.get_stickers() and not person.get('sticker_credits', 0) else '' }}"
-              >
-                <div class="person-sticker-label">Stickers</div>
-                <div class="person-stickers" id="{{ person.id }}_stickers">
-                  {{ person.get_stickers() | join(' ') }}
+              {% if person.get_stickers() %}
+                <div
+                  class="person-sticker-section {{ 'd-none' if not person.get_stickers() and not person.get('sticker_credits', 0) else '' }}"
+                >
+                  <div class="person-sticker-label">Stickers</div>
+                  <div class="person-stickers" id="{{ person.id }}_stickers">
+                    {{ person.get_stickers() | join(' ') }}
+                  </div>
                 </div>
-              </div>
+              {% endif %}
             </header>
 
             {% set person_chores = [] %}
