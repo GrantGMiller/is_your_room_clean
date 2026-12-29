@@ -181,12 +181,6 @@
                   </div>
                 </div>
               </div>
-              <div
-                class="form-text mt-2"
-                id="sticker-reward-settings-status"
-                role="status"
-                aria-live="polite"
-              ></div>
             </section>
           </div>
         </div>
@@ -201,6 +195,30 @@
         </div>
       {% endif %}
     </main>
+    <div
+      class="toast-container position-fixed top-0 end-0 p-3"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <div
+        id="sticker-reward-settings-toast"
+        class="toast bg-secondary text-white"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div class="toast-header bg-transparent text-white">
+          <strong class="me-auto">Chore Settings</strong>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="toast"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="toast-body" id="sticker-reward-settings-toast-message"></div>
+      </div>
+    </div>
     <script>
       const settingsForm = document.getElementById("chore-settings-form");
       const stickerRewardEveryXCheckbox = document.getElementById(
@@ -209,10 +227,32 @@
       const stickerRewardInterval = document.getElementById(
         "reward-one-sticker-per-x-chores",
       );
-      const stickerRewardSettingsStatus = document.getElementById(
-        "sticker-reward-settings-status",
+      const stickerRewardSettingsToast = document.getElementById(
+        "sticker-reward-settings-toast",
       );
+      const stickerRewardSettingsToastMessage = document.getElementById(
+        "sticker-reward-settings-toast-message",
+      );
+      const stickerRewardSettingsToastInstance =
+        bootstrap.Toast.getOrCreateInstance(stickerRewardSettingsToast);
       let saveTimer;
+
+      function showStickerRewardSettingsStatus(message, variant) {
+        stickerRewardSettingsToastMessage.textContent = message;
+        stickerRewardSettingsToast.classList.toggle(
+          "bg-success",
+          variant === "success",
+        );
+        stickerRewardSettingsToast.classList.toggle(
+          "bg-danger",
+          variant === "danger",
+        );
+        stickerRewardSettingsToast.classList.toggle(
+          "bg-secondary",
+          variant === "secondary",
+        );
+        stickerRewardSettingsToastInstance.show();
+      }
 
       function updateStickerRewardIntervalState() {
         stickerRewardInterval.disabled = !stickerRewardEveryXCheckbox.checked;
@@ -232,7 +272,7 @@
           return;
         }
 
-        stickerRewardSettingsStatus.textContent = "Saving...";
+        showStickerRewardSettingsStatus("Saving...", "secondary");
         try {
           const response = await fetch(
             settingsForm.action || window.location.href,
@@ -247,11 +287,13 @@
               `Settings save failed with status ${response.status}`,
             );
           }
-          stickerRewardSettingsStatus.textContent = "Settings saved.";
+          showStickerRewardSettingsStatus("Settings saved.", "success");
         } catch (error) {
           console.error("Error saving chore settings:", error);
-          stickerRewardSettingsStatus.textContent =
-            "Could not save settings. Please try again.";
+          showStickerRewardSettingsStatus(
+            "Could not save settings. Please try again.",
+            "danger",
+          );
         }
       }
 

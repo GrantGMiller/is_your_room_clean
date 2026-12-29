@@ -448,6 +448,10 @@ class Chore(BaseTable):
             these_job_ids.append(job['id'])
             self.SetItem('jobs', str(person_id), these_job_ids)
 
+        def get_last_completed_by_person_date(person_id: int) -> datetime.date:
+            last_completed_by_person_dt_utc = self.get_last_completed_dt_utc(person_id)
+            return last_completed_by_person_dt_utc.date() if last_completed_by_person_dt_utc else datetime.datetime.today().date()
+
         # if this is a AssignmentMode 'all' or 'first-done', then we make
         #  one job per person
 
@@ -461,8 +465,9 @@ class Chore(BaseTable):
         for person_id in person_ids:
             if self.get('repeat_interval') == 'daily':
                 for chore_time_usertz in self.get_chore_times_usertz():
-                    this_day_of_week_date = datetime.datetime.today()
-                    start_dt_usertz = datetime.datetime.combine(this_day_of_week_date.date(), chore_time_usertz)
+                    last_completed_by_person_date = get_last_completed_by_person_date(person_id)
+                    
+                    start_dt_usertz = datetime.datetime.combine(last_completed_by_person_date, chore_time_usertz)
                     start_dt_utc = get_utc_from_users_time(start_dt_usertz, self.user)
 
                     while start_dt_utc < datetime.datetime.now(datetime.timezone.utc):
@@ -487,15 +492,15 @@ class Chore(BaseTable):
                     'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'
                 ]
                 for day_of_week in self.Get('repeat_day_of_week', []) or []:
-                    this_day_of_week_date = datetime.datetime.today()
+                    last_completed_by_person_date = get_last_completed_by_person_date(person_id)
                     for _ in range(7):
-                        if day_names[this_day_of_week_date.weekday()] != day_of_week:
-                            this_day_of_week_date -= datetime.timedelta(days=1)
+                        if day_names[last_completed_by_person_date.weekday()] != day_of_week:
+                            last_completed_by_person_date -= datetime.timedelta(days=1)
                         else:
                             break
 
                     for chore_time_usertz in self.get_chore_times_usertz():
-                        start_dt_usertz = datetime.datetime.combine(this_day_of_week_date.date(), chore_time_usertz)
+                        start_dt_usertz = datetime.datetime.combine(last_completed_by_person_date, chore_time_usertz)
                         start_dt_utc = get_utc_from_users_time(start_dt_usertz, self.user)
 
                         while start_dt_utc < datetime.datetime.now(datetime.timezone.utc):
@@ -529,9 +534,9 @@ class Chore(BaseTable):
                 elif self.get('repeat_units') == 'month':
                     interval_days = 30 * repeat_every_num_of
 
-                this_day_of_week_date = datetime.datetime.today()
+                last_completed_by_person_date = get_last_completed_by_person_date(person_id)
                 for chore_time_usertz in self.get_chore_times_usertz():
-                    start_dt_usertz = datetime.datetime.combine(this_day_of_week_date.date(), chore_time_usertz)
+                    start_dt_usertz = datetime.datetime.combine(last_completed_by_person_date, chore_time_usertz)
                     start_dt_utc = get_utc_from_users_time(start_dt_usertz, self.user)
 
                     while start_dt_utc < datetime.datetime.now(datetime.timezone.utc):
