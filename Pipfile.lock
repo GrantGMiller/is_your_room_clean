@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "b16d6e359cb6f9a477267481e81c907942886ed7bbdf324a82ffe5a42e430b5d"
+            "sha256": "a74a9b8b9442890436c88f251805bdc86e80efc19c7071b3f0cfe1716764d1c2"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -281,18 +281,17 @@
         },
         "flask-dictabase": {
             "hashes": [
-                "sha256:2a89095b06461345144e50330345ef924e69031b6eabdf137b870ba1ed840aab"
+                "sha256:5a35c6cd9b5f49a3d12f2e6826ab32c8fa30004c0880bdfab8677d35f35ea3ca"
             ],
             "index": "pypi",
-            "version": "==2.0.0"
+            "version": "==2.0.1"
         },
         "flask-jobs": {
             "hashes": [
-                "sha256:9f23798dad732f1f835d72000d55a975a5dd13d229d8aff9e576be9a7ead2631",
-                "sha256:fc77576e0018527248bcc4a4dac90c616bc8b9b8995840e717bb5003e4f3bcec"
+                "sha256:93de00147f2bcca00090f48bc211173af7a5ac1546b867b53aa45336742fcf72"
             ],
             "index": "pypi",
-            "version": "==1.0.14"
+            "version": "==1.0.19"
         },
         "flask-login": {
             "hashes": [
@@ -491,10 +490,10 @@
         },
         "python-crontab": {
             "hashes": [
-                "sha256:007c8aee68dddf3e04ec4dce0fac124b93bd68be7470fc95d2a9617a15de291b",
-                "sha256:739a778b1a771379b75654e53fd4df58e5c63a9279a63b5dfe44c0fcc3ee7884"
+                "sha256:5237313e8ea8196295ef4ebd905ec800cb235e0cb009c6306580b1e025dbcdce",
+                "sha256:d2b5ad91f7a641d774661b7f3ba52258fd68273862c88713f4cc092ba614e707"
             ],
-            "version": "==3.3.0"
+            "version": "==3.4.0"
         },
         "pytz": {
             "hashes": [

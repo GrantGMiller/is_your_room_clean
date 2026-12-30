@@ -6,7 +6,6 @@ name = "pypi"
 [packages]
 flask = "*"
 flask-dictabase = "*"
-flask-jobs = "*"
 requests = "*"
 gunicorn = "*"
 urllib3 = "==1.26.6"
@@ -18,6 +17,7 @@ pypng = "*"
 ns-parental-controls = "*"
 familylink-bonustime = "==2.0.1"
 amazon-parent-dashboard = "==2.0.6"
+flask-jobs = "==1.0.19"
 
 [dev-packages]
 black = "==24.8.0"
