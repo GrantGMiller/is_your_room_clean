@@ -267,6 +267,7 @@ def revoke_nintendo_time(user_id: int):
                 person_assigned['nintendo_time'] = (
                     person_assigned.get('nintendo_time', 0) or 0
                 ) + unused_minutes
+                ns.lock_device(device_name, True)
                 send_slack_message(f"Revoked {unused_minutes} minutes from {person_assigned['name']} for device {device_name}")
 
 def reshedule_revoke_nintendo_time_job(user_id:int, should_revoke: bool):
