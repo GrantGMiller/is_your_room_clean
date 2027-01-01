@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, request
 
 from app_types import Application
 
@@ -25,13 +25,4 @@ def setup(a: Application):
 
             return jsonify(user.Get(key, {}))
       
-        person_data = user.Get(
-            key,
-            {}
-            )
-
-        return render_template(
-            'nintendo/settings.html', person_data=person_data,
-            all_room_names = user.get_devices_names(),
-            device_name = device_name,
-        )
+        return redirect('/nintendo')

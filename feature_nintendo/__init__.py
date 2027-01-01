@@ -31,12 +31,20 @@ def setup(a: Application):
 
         ns.get_device('') # updates the devices_map
         
-        device_names= (user.GetItem('nintendo', 'device_map', {}) or {}).keys()
+        device_names = list(
+            (user.GetItem('nintendo', 'device_map', {}) or {}).keys()
+        )
+        device_room_settings = {
+            device_name: user.Get(f'nintendo_settings_{device_name}', {})
+            for device_name in device_names
+        }
         
         
         return render_template(
             'nintendo/authorized.html', 
             device_names=device_names,
+            all_room_names=user.get_devices_names(),
+            device_room_settings=device_room_settings,
             persons=app.get_all_user_persons(),
             nintendo_rewards=user.Get('nintendo_rewards', {}) or {}
         )
