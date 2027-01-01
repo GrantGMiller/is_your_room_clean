@@ -1,3 +1,4 @@
+import datetime
 from typing import cast
 
 from flask import Flask, flash, jsonify, render_template, request
@@ -6,9 +7,10 @@ from ns_parental_controls import ParentalControl
 from flask_dictabase import Dictabase
 from app_types import Application
 from feature_chores.models import Person
+from slack import send_slack_message
 from .rewards import setup as setup_rewards
 from .room_clean_settings import setup as setup_room_clean_settings
-
+from flask_jobs import Job
 
 def setup(a: Application):
     global app
@@ -187,3 +189,50 @@ def get_device_names(user_id:int):
             return []
         device_names= (user.GetItem('nintendo', 'device_map', {}) or {}).keys()
         return list(device_names)
+
+def get_person_assigned_to_device(user_id: int, device_name: str):
+    with app.app_context():
+        user = get_user(user_id)
+        if not user:
+            return None
+        for person in app.db.FindAll(Person, owner_id=user['id']):
+            if person.get('nintendo_device_name', None) == device_name:
+                return person
+        return None
+            
+def revoke_nintendo_time(user_id: int):
+    '''
+    This removes any remaining time from all Nintendo devices and 
+    adds it the the user assigned to that device.
+    '''
+    with app.app_context():
+        ns = get_ns_manager(user_id)
+        for device_name in get_device_names(user_id):
+            minutes_used = ns.get_today_playtime_minutes(device_name)
+            minutes_allowed = int(ns.get_allowed_playtime_today(device_name))
+            unused_minutes = max(0, (minutes_allowed - minutes_used))
+        
+            person_assigned = get_person_assigned_to_device(user_id, device_name)
+            if person_assigned:
+                ns.set_playtime_minutes_for_today(device_name, 0)
+                person_assigned['nintendo_time'] = (
+                    person_assigned.get('nintendo_time', 0) or 0
+                ) + unused_minutes
+                send_slack_message(f"Revoked {unused_minutes} minutes from {person_assigned['name']} for device {device_name}")
+
+def reshedule_revoke_nintendo_time_job(user_id:int):
+    job_name = f'revoke_nintendo_time_{user_id}'   
+    with app.app_context():
+        # delete existing job if it exists
+        existing_job = app.jobs.GetJob(job_name)
+        existing_job = cast(Job, existing_job)
+        if existing_job:
+            existing_job.Delete()
+
+        dt_utc = datetime.datetime.now(datetime.timezone.utc).replace(hour=23, minute=50, second=0, microsecond=0)
+        app.jobs.RepeatJob(
+            startDt=dt_utc,
+            jobName=job_name,
+            callback=revoke_nintendo_time,
+            callbackArgs=(user_id,)
+        )
