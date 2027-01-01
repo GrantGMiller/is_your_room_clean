@@ -5,6 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Nintendo Devices | {{ app_name }}</title>
     {% include "js_css.html" %}
+    <style>
+      .nintendo-info-trigger {
+        position: relative;
+      }
+
+      .nintendo-info-message {
+        position: absolute;
+        z-index: 1080;
+        bottom: calc(100% + 0.5rem);
+        left: 50%;
+        width: max-content;
+        max-width: 16rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.25rem;
+        background: #212529;
+        color: #fff;
+        font-size: 0.875rem;
+        line-height: 1.35;
+        text-align: left;
+        visibility: hidden;
+        opacity: 0;
+        transform: translateX(-50%);
+        pointer-events: none;
+        transition: opacity 0.15s ease-in-out;
+      }
+
+      .nintendo-info-trigger:hover .nintendo-info-message,
+      .nintendo-info-trigger:focus-visible .nintendo-info-message {
+        visibility: visible;
+        opacity: 1;
+      }
+    </style>
   </head>
 
   <body class="bg-light">
@@ -206,6 +238,33 @@
               Require all chores to be done before adding time to Nintendo devices
             </label>
           </div>
+          <div class="form-check mt-3">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="revoke-at-end-of-day"
+              {% if revoke_at_end_of_day %}checked{% endif %}
+            />
+            <label class="form-check-label" for="revoke-at-end-of-day">
+              Revoke unused time at the end of each day
+            </label>
+            <button
+              type="button"
+              class="btn btn-link btn-sm p-0 ms-1 align-baseline nintendo-info-trigger"
+              aria-label="Any unused time will be added back to the assigned person."
+            >
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              <span class="nintendo-info-message" aria-hidden="true">
+                Any unused time will be added back to the assigned person.
+              </span>
+            </button>
+          </div>
+          <p
+            id="revoke-at-end-of-day-status"
+            class="mt-2 mb-0"
+            role="status"
+            hidden
+          ></p>
         </div>
       </section>
 
@@ -397,6 +456,42 @@
       const rewardSettings = document.getElementById("chore-reward-settings");
       const rewardStatus = document.getElementById("nintendo-rewards-status");
       let rewardSaveTimeout;
+
+      const revokeAtEndOfDayCheckbox = document.getElementById(
+        "revoke-at-end-of-day",
+      );
+      const revokeAtEndOfDayStatus = document.getElementById(
+        "revoke-at-end-of-day-status",
+      );
+      revokeAtEndOfDayCheckbox.addEventListener("change", async function () {
+        revokeAtEndOfDayStatus.hidden = true;
+        try {
+          const response = await fetch("/nintendo/revoke_at_end_of_day", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              revoke_at_end_of_day: revokeAtEndOfDayCheckbox.checked,
+            }),
+          });
+          if (!response.ok) {
+            throw new Error(
+              `Failed to save end-of-day setting: ${response.status}`,
+            );
+          }
+
+          revokeAtEndOfDayStatus.textContent = "Nintendo time setting saved.";
+          revokeAtEndOfDayStatus.classList.remove("text-danger");
+          revokeAtEndOfDayStatus.classList.add("text-success");
+        } catch (error) {
+          console.error("Failed to save Nintendo end-of-day setting", error);
+          revokeAtEndOfDayStatus.textContent =
+            "Unable to save setting. Please try again.";
+          revokeAtEndOfDayStatus.classList.remove("text-success");
+          revokeAtEndOfDayStatus.classList.add("text-danger");
+        } finally {
+          revokeAtEndOfDayStatus.hidden = false;
+        }
+      });
 
       async function saveRewardSettings() {
         const payload = {

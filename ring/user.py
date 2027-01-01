@@ -9,6 +9,7 @@ from typing import Optional, TypedDict, cast
 
 import amazon_parent_dashboard
 import flask_login
+import pytz
 import requests
 from flask import flash
 from flask_dictabase import BaseTable, Dictabase
@@ -168,6 +169,10 @@ class RingUser(flask_login.UserMixin, BaseTable):
                 html=render_room_clean_email(room_data),
                 body=json.dumps(room_data, indent=2),
             )
+
+    def get_timezone(self):
+        tz_str = self.get('timezone') or 'UTC'
+        return pytz.timezone(tz_str)
 
     def get_chore_settings(self) -> ChoreSettings:
         ret = self.Get('chore_settings', {})

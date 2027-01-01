@@ -6,7 +6,7 @@ from ring.helpers import get_user
 from ns_parental_controls import ParentalControl
 from flask_dictabase import Dictabase
 from app_types import Application
-from feature_chores.models import Person
+from feature_chores.models import Person, get_user_local_dt_from_utc, get_utc_from_users_time
 from slack import send_slack_message
 from .rewards import setup as setup_rewards
 from .room_clean_settings import setup as setup_room_clean_settings
@@ -45,9 +45,32 @@ def setup(a: Application):
             device_names=device_names,
             all_room_names=user.get_devices_names(),
             device_room_settings=device_room_settings,
+            revoke_at_end_of_day=user.GetItem(
+                'nintendo', 'revoke_at_end_of_day', False
+            ),
             persons=app.get_all_user_persons(),
             nintendo_rewards=user.Get('nintendo_rewards', {}) or {}
         )
+
+    @app.route('/nintendo/revoke_at_end_of_day', methods=['POST'])
+    def set_revoke_at_end_of_day():
+        user = app.get_current_user()
+        if not user:
+            return "User not authenticated", 401
+
+        payload = request.get_json(silent=True)
+        should_revoke = (
+            payload.get('revoke_at_end_of_day')
+            if isinstance(payload, dict)
+            else None
+        )
+        if not isinstance(should_revoke, bool):
+            return jsonify({'error': 'revoke_at_end_of_day must be a boolean'}), 400
+
+        user.SetItem('nintendo', 'revoke_at_end_of_day', should_revoke)
+        reshedule_revoke_nintendo_time_job(user_id=user['id'], should_revoke=should_revoke)
+        
+        return jsonify({'revoke_at_end_of_day': should_revoke})
     
     @app.route('/nintendo/auth', methods=['POST'])
     def nintendo_auth():
@@ -56,7 +79,11 @@ def setup(a: Application):
             return "User not authenticated", 401
 
         ns = get_ns_manager(user['id'])
+        if not request.json:
+            return jsonify({'error': 'Missing JSON payload'}), 400
         auth_link = request.json.get('auth_link')
+        if not auth_link:
+            return jsonify({'error': 'Missing auth_link in JSON payload'}), 400
         print('44 auth_link=', auth_link)
         ns.process_auth_link(auth_link)
 
@@ -69,7 +96,10 @@ def setup(a: Application):
 
     @app.route('/nintendo/get_allowed_playtime_today/<device_name>')
     def get_allowed_playtime_today(device_name):
-        user = app.get_current_user().get_ring_user()
+        user = app.get_current_user()
+        if not user:
+            return "User not authenticated", 401
+        user = user.get_ring_user()
         if not user:
             return "User not authenticated", 401
 
@@ -79,7 +109,10 @@ def setup(a: Application):
 
     @app.route('/nintendo/get_today_playtime_minutes/<device_name>')
     def get_today_playtime_minutes(device_name):
-        user = app.get_current_user().get_ring_user()
+        user = app.get_current_user()
+        if not user:
+            return "User not authenticated", 401
+        user = user.get_ring_user()
         if not user:
             return "User not authenticated", 401
 
@@ -144,7 +177,7 @@ def setup(a: Application):
             return jsonify({'error': 'Person not found'}), 404
 
         ns = get_ns_manager(user['id'])
-        allowed_minutes = ns.get_allowed_playtime_today(device_name)
+        allowed_minutes = int(ns.get_allowed_playtime_today(device_name))
         played_minutes = ns.get_today_playtime_minutes(device_name)
         remaining_minutes = max(0, allowed_minutes - played_minutes)
         if remaining_minutes <= 0:
@@ -161,10 +194,13 @@ def setup(a: Application):
         })
 
 def save_state(**kwargs):
-    print('save_state kwargs:', kwargs)
+    print('save_state kwargs:', kwargs.keys())
     app.db = cast(Dictabase, app.db)
     with app.app_context():
         user = get_user(kwargs['user_id'])
+        if not user:
+            return
+        
         for key, value in kwargs.items():
             user.SetItem(f'nintendo', key, value)
         
@@ -173,8 +209,12 @@ def load_state(**kwargs):
     print('load_state kwargs:', kwargs)
     with app.app_context():
         user = get_user(kwargs['user_id'])
+        if not user:
+            return
+        
         if 'user_id' in kwargs:
             user.SetItem(f'nintendo', 'user_id', kwargs['user_id'])
+
     return user.Get('nintendo', {})
 
 def get_ns_manager(user_id):
@@ -213,6 +253,7 @@ def revoke_nintendo_time(user_id: int):
     This removes any remaining time from all Nintendo devices and 
     adds it the the user assigned to that device.
     '''
+    print(f'Revoking Nintendo time for user_id={user_id}')
     with app.app_context():
         ns = get_ns_manager(user_id)
         for device_name in get_device_names(user_id):
@@ -228,7 +269,8 @@ def revoke_nintendo_time(user_id: int):
                 ) + unused_minutes
                 send_slack_message(f"Revoked {unused_minutes} minutes from {person_assigned['name']} for device {device_name}")
 
-def reshedule_revoke_nintendo_time_job(user_id:int):
+def reshedule_revoke_nintendo_time_job(user_id:int, should_revoke: bool):
+    print(f'Rescheduling revoke_nintendo_time_job for user_id={user_id}, should_revoke={should_revoke}')
     job_name = f'revoke_nintendo_time_{user_id}'   
     with app.app_context():
         # delete existing job if it exists
@@ -237,10 +279,22 @@ def reshedule_revoke_nintendo_time_job(user_id:int):
         if existing_job:
             existing_job.Delete()
 
-        dt_utc = datetime.datetime.now(datetime.timezone.utc).replace(hour=23, minute=50, second=0, microsecond=0)
-        app.jobs.RepeatJob(
-            startDt=dt_utc,
-            jobName=job_name,
-            callback=revoke_nintendo_time,
-            callbackArgs=(user_id,)
-        )
+        if should_revoke:
+            user = get_user(user_id)
+            if not user:
+                return 'User not found', 404
+            user = user.get_ring_user()
+            if not user:
+                return 'User not found', 404
+            
+            dt_usertz = datetime.datetime.now(user.get_timezone()).replace(hour=23, minute=50, second=0, microsecond=0)
+            print('dt_usertz=', dt_usertz)
+            dt_utc = get_utc_from_users_time(dt_usertz, user)
+            new_job = app.jobs.RepeatJob(
+                startDT=dt_utc,
+                name=job_name,
+                func=revoke_nintendo_time,
+                args=(user_id,),
+                days=1,
+            )
+            print('new_job=', new_job)
