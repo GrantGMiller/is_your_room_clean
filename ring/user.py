@@ -510,20 +510,20 @@ class RingUser(flask_login.UserMixin, BaseTable):
             return self['wall_display_url']
 
     def get_ring_user(self):
-        print('get_ring_user')
+        # print('get_ring_user')
         if self.get('is_wall_user', False):
             print('returning ring_user')
             ret = self.app.db.FindOne(RingUser, wall_user_id=self['id'])
-            print('ret.is_wall_user=', ret.is_wall_user)
+            # print('ret.is_wall_user=', ret.is_wall_user)
             return ret
         else:
-            print('returning self')
+            # print('returning self')
             return self
 
     def get_wall_user(self):
-        print('428 get_wall_user')
+        # print('428 get_wall_user')
         if self.get('is_wall_user', False):
-            print('returning wall_user self')
+            # print('returning wall_user self')
             return self
 
         if self.get('wall_user_id', None) is None:

@@ -10,7 +10,7 @@ def setup(a: Application):
 
     @app.route('/wall_display/person/<int:person_id>', methods=['GET', 'POST'])
     def wall_display_person(person_id):
-
+        
         person = get_current_user_person(person_id)
         if not person:
             return "Person not found", 404
@@ -20,7 +20,7 @@ def setup(a: Application):
 
         if not session.get('person_id') == person_id:
             return redirect(f'/wall_display/pin/{person_id}')
-        
+        print('sesion=', session)
         if request.method == 'POST':
             payload = request.get_json()
             if not isinstance(payload, dict):
@@ -120,7 +120,7 @@ def setup(a: Application):
         if not person:
             return jsonify({"error": "Person not found"}), 404
         if session.get('person_id') != person_id:
-            return jsonify({"error": "PIN required"}), 403
+            return jsonify({"error": "PIN required", "message": "You must provide the correct PIN to access the sticker archive."}), 403
 
         sticker_archive = person.Get('sticker_archive', []) or []
         if not isinstance(sticker_archive, list) or any(
@@ -135,8 +135,10 @@ def setup(a: Application):
         person = get_current_user_person(person_id)
         if not person:
             return jsonify({"error": "Person not found"}), 404
+        
+        print('session=', session)
         if session.get('person_id') != person_id:
-            return jsonify({"error": "PIN required"}), 403
+            return jsonify({"error": "PIN required", "message": "You must provide the correct PIN to add Nintendo time."}), 403
 
         payload = request.get_json(silent=True)
         if not isinstance(payload, dict):

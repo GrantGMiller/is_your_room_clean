@@ -737,7 +737,7 @@ def setup(a: Application):
 
     def render_chores_wall_display(template_name, include_room_cleanliness=False):
         wall_user = get_current_wall_user()
-        print('get_current_wall_user=', wall_user)
+        # print('get_current_wall_user=', wall_user)
         if not wall_user:
             return render_template(
                 'chores/wall_display_user_unknown.html',
